@@ -62,3 +62,16 @@
 .style-studio .modern-contact>div h2::before{content:"$ ";color:#72d6ad}.style-studio .shared-contact-form label{color:#9ad8ff}.style-studio .shared-contact-form label::before{content:"> ";color:#72d6ad;display:inline}
 .style-studio .shared-contact-form input,.style-studio .shared-contact-form textarea{background:#12243a;color:#e4f1ff;border-color:#315277;border-radius:3px}.style-studio .modern-contact>div .modern-primary{background:#8ed5ff;border:1px solid #8ed5ff;color:#0b192c}.style-studio .modern-contact>div p{color:#c5d9ee}
 @media(min-width:950px){.style-studio .modern-projects{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* The original resume-page pixel grid and moving "Click Me!" target. */
+.resume-play{margin-top:48px;border-top:1px solid var(--line);padding-top:24px}
+.resume-play-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.resume-play-heading h2{margin:0}
+.resume-play-heading button{border:1px solid var(--line);background:var(--surface);padding:8px 14px}
+.resume-play-field{position:relative;height:clamp(250px,45vw,380px);overflow:hidden;border:2px solid var(--accent);background-color:var(--surface);background-image:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--line) 1px,transparent 1px);background-size:18px 18px;touch-action:none;user-select:none}
+.resume-play-field canvas{position:absolute;inset:0;width:100%;height:100%;background:transparent;z-index:0}
+.modern-shell .resume-fly{position:absolute;z-index:1;min-height:44px;padding:10px 14px;background:var(--solid);color:var(--solid-fg);border:2px solid var(--fg);box-shadow:3px 3px 0 var(--accent);font-family:"Press Start 2P",monospace;font-size:10px;white-space:nowrap;transform:translate(-50%,-50%);animation:resume-fly 7s linear infinite}
+.resume-fly:focus-visible{animation-play-state:paused}
+.resume-fly-caught{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface);border:1px solid var(--accent);padding:14px;pointer-events:none;text-align:center;color:var(--fg)}
+@keyframes resume-fly{0%,100%{left:50%;top:50%}20%{left:25%;top:20%}40%{left:75%;top:24%}60%{left:75%;top:78%}80%{left:25%;top:76%}}
+@media(prefers-reduced-motion:reduce){.modern-shell .resume-fly{animation:none;top:50%;left:50%}}
