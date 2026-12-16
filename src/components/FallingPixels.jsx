@@ -8,17 +8,64 @@ export default function FallingPixels() {
   if(!context)return;
   const particles=[], colors=['#174b91','#2563b9','#3979d0','#58a0ef','#77bafa','#b8ddff'];
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fingers=new Map();
   let frame=0, width=0,height=0, px=0,py=0,last=0,autoAt=0,pointerAt=0,trailBudget=0,rainBudget=0;
   const range=(min,max)=>Math.random()*(max-min)+min;
   const resize=()=>{
-   width=window.innerWidth;height=window.innerHeight;
+   const bounds=canvas.parentElement.getBoundingClientRect();
+   width=bounds.width;height=bounds.height;
    const dpr=Math.min(window.devicePixelRatio||1,2);
    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
    canvas.style.width=width+'px';canvas.style.height=height+'px';context.setTransform(dpr,0,0,dpr,0,0);
-   px=width/2;py=height/4;particles.length=0;
+   px=width/2;py=height/4;particles.length=0;fingers.clear();
   };
-  const emit=(x,y)=>{if(particles.length>=1600)return;particles.push({x,y,size:Math.floor(range(2,9)),speed:range(.6,2),accel:range(1.018,1.055),color:colors[Math.floor(range(0,colors.length))]});};
-  const move=e=>{px=e.clientX;py=e.clientY;pointerAt=performance.now();};
+  const emit=(x,y)=>{
+   if(reduced.matches||particles.length>=1600||x<0||x>width||y<0||y>height)return;
+   particles.push({x,y,size:Math.floor(range(2,9)),speed:range(.6,2),accel:range(1.018,1.055),color:colors[Math.floor(range(0,colors.length))]});
+  };
+  const localPoint=(event)=>{
+   const bounds=canvas.getBoundingClientRect();
+   return {x:event.clientX-bounds.left,y:event.clientY-bounds.top};
+  };
+  const follow=point=>{
+   if(point.x<0||point.x>width||point.y<0||point.y>height)return;
+   px=point.x;py=point.y;pointerAt=performance.now();
+  };
+  const burst=point=>{
+   follow(point);
+   for(let i=0;i<16;i++)emit(point.x+range(-12,12),point.y+range(-12,12));
+  };
+  const trail=(previous,point)=>{
+   follow(point);
+   if(!previous){burst(point);return;}
+   const distance=Math.hypot(point.x-previous.x,point.y-previous.y);
+   const steps=Math.max(1,Math.min(48,Math.ceil(distance/7)));
+   for(let i=1;i<=steps;i++){
+    const t=i/steps;
+    emit(previous.x+(point.x-previous.x)*t,previous.y+(point.y-previous.y)*t);
+   }
+  };
+  let previousPointer=null;
+  const move=e=>{
+   if(e.pointerType==='touch')return;
+   const point=localPoint(e);
+   trail(previousPointer,point);previousPointer=point;
+  };
+  const press=e=>{if(e.pointerType!=='touch')burst(localPoint(e));};
+  // Passive touch listeners keep links and ordinary vertical page scrolling usable.
+  // Touch events continue tracking swipes even if native scrolling cancels a pointer.
+  const touchStart=e=>{
+   for(const touch of Array.from(e.changedTouches)){
+    const point=localPoint(touch);fingers.set(touch.identifier,point);burst(point);
+   }
+  };
+  const touchMove=e=>{
+   for(const touch of Array.from(e.changedTouches)){
+    const point=localPoint(touch);trail(fingers.get(touch.identifier),point);
+    fingers.set(touch.identifier,point);
+   }
+  };
+  const touchEnd=e=>{for(const touch of Array.from(e.changedTouches))fingers.delete(touch.identifier);};
   function animate(now){
    const step=Math.min(2,(now-(last||now))/16.667);last=now;
    context.clearRect(0,0,width,height);
@@ -34,9 +81,17 @@ export default function FallingPixels() {
    }
    frame=requestAnimationFrame(animate);
   }
+  const listeners={pointermove:move,pointerdown:press,touchstart:touchStart,touchmove:touchMove,touchend:touchEnd,touchcancel:touchEnd};
   resize();frame=requestAnimationFrame(animate);
-  window.addEventListener('pointermove',move,{passive:true});window.addEventListener('resize',resize);
-  return()=>{cancelAnimationFrame(frame);window.removeEventListener('pointermove',move);window.removeEventListener('resize',resize);};
+  for(const [type,handler] of Object.entries(listeners))window.addEventListener(type,handler,{passive:true});
+  window.addEventListener('resize',resize);
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
+  observer?.observe(canvas.parentElement);
+  return()=>{
+   cancelAnimationFrame(frame);observer?.disconnect();
+   for(const [type,handler] of Object.entries(listeners))window.removeEventListener(type,handler);
+   window.removeEventListener('resize',resize);
+  };
  },[]);
  return <canvas ref={canvasRef} aria-hidden="true"/>;
 }
