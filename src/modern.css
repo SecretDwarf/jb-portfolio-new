@@ -75,3 +75,13 @@
 .resume-fly-caught{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface);border:1px solid var(--accent);padding:14px;pointer-events:none;text-align:center;color:var(--fg)}
 @keyframes resume-fly{0%,100%{left:50%;top:50%}20%{left:25%;top:20%}40%{left:75%;top:24%}60%{left:75%;top:78%}80%{left:25%;top:76%}}
 @media(prefers-reduced-motion:reduce){.modern-shell .resume-fly{animation:none;top:50%;left:50%}}
+
+/* Optional rainy arcade interaction, triggered by the umbrella itself. */
+.duck-rain{grid-column:1/-1;min-width:0;position:relative}
+.duck-field{position:relative;height:170px;overflow:hidden;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line)}
+.duck-field canvas{position:absolute;inset:0;width:100%;height:100%;background:transparent;z-index:0;pointer-events:none}
+.modern-shell .duck-umbrella{position:absolute;top:18px;transform:translateX(-50%);width:100px;height:72px;border:0;background:transparent;cursor:grab;touch-action:none;z-index:1}
+.modern-shell .duck-umbrella:active{cursor:grabbing}
+.duck-rain p{color:var(--quiet);font-size:12px;margin:8px 0 0;text-align:center}
+.duck-speech{position:absolute;right:5%;top:13px;max-width:45%;background:var(--surface);border:1px solid var(--accent);padding:8px;color:var(--fg);font-size:12px;pointer-events:none;z-index:2}
+@media(max-width:700px){.modern-shell .duck-umbrella{width:80px}.duck-field{height:150px}}
