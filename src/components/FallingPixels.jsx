@@ -1,9 +1,10 @@
 import React, { useRef, useEffect } from 'react';
+import {isInUmbrellaShadow} from './duckTrail.mjs';
 
 // Blue-rain adaptation of the existing CodePen-inspired pixel waterfall.
-export default function FallingPixels({dark=false,ambientOnly=false}) {
- const canvasRef = useRef(null), darkMode=useRef(dark);
- darkMode.current=dark;
+export default function FallingPixels({dark=false,ambientOnly=false,getWeather}) {
+ const canvasRef = useRef(null), darkMode=useRef(dark),weather=useRef(getWeather);
+ darkMode.current=dark;weather.current=getWeather;
  useEffect(()=>{
   const canvas=canvasRef.current, context=canvas.getContext('2d');
   if(!context)return;
@@ -22,9 +23,9 @@ export default function FallingPixels({dark=false,ambientOnly=false}) {
    canvas.style.width=width+'px';canvas.style.height=height+'px';context.setTransform(dpr,0,0,dpr,0,0);
    px=width/2;py=height/4;particles.length=0;fingers.clear();
   };
-  const emit=(x,y)=>{
+  const emit=(x,y,spark=false)=>{
    if(reduced.matches||particles.length>=1600||x<0||x>width||y<0||y>height)return;
-   particles.push({x,y,size:Math.floor(range(2,9)),speed:range(.6,2),accel:range(1.018,1.055),tone:Math.floor(range(0,day.length))});
+   particles.push({x,y,size:Math.floor(range(2,9)),speed:range(.6,2),accel:range(1.018,1.055),tone:Math.floor(range(0,day.length)),spark,life:spark?Math.floor(range(8,16)):Infinity});
   };
   const localPoint=(event)=>{
    const bounds=canvas.getBoundingClientRect();
@@ -48,13 +49,21 @@ export default function FallingPixels({dark=false,ambientOnly=false}) {
     emit(previous.x+(point.x-previous.x)*t,previous.y+(point.y-previous.y)*t);
    }
   };
-  let previousPointer=null;
+  let previousPointer=null,lastSpark=0;
+  const sparkAt=e=>{
+   const state=weather.current?.();
+   if(state?.suppressCursor||e.target?.closest?.('.journey-umbrella')||performance.now()-lastSpark<32)return;
+   lastSpark=performance.now();
+   const p=localPoint(e);
+   for(let i=0;i<3;i++)emit(p.x+range(-7,7),p.y+range(-7,7),true);
+  };
   const move=e=>{
    if(e.pointerType==='touch')return;
+   if(ambientOnly){sparkAt(e);return;}
    const point=localPoint(e);
    trail(previousPointer,point);previousPointer=point;
   };
-  const press=e=>{if(e.pointerType!=='touch')burst(localPoint(e));};
+  const press=e=>{if(e.pointerType!=='touch'){if(ambientOnly)sparkAt(e);else burst(localPoint(e));}};
   // Passive touch listeners keep links and ordinary vertical page scrolling usable.
   // Touch events continue tracking swipes even if native scrolling cancels a pointer.
   const touchStart=e=>{
@@ -78,22 +87,24 @@ export default function FallingPixels({dark=false,ambientOnly=false}) {
    rainBudget+=step*(ambientOnly?1.8:.8);
    while(trailBudget>=1){emit(px,py);trailBudget--;}
    while(rainBudget>=1){emit(range(0,width),range(0,height*.7));rainBudget--;}
+   const state=weather.current?.();
    for(let i=particles.length-1;i>=0;i--){
     const p=particles[i];p.y+=p.speed*step;p.speed=Math.min(30,p.speed*Math.pow(p.accel,step));
-    if(p.y>height){particles.splice(i,1);continue;}
+    if(p.y>height||(p.spark&&(state?.suppressCursor||(p.life-=step)<=0))){particles.splice(i,1);continue;}
+    if(isInUmbrellaShadow(p,state?.umbrella))continue;
     context.fillStyle=(darkMode.current?night:day)[p.tone];context.fillRect(p.x,p.y,p.size,p.size);
    }
    frame=requestAnimationFrame(animate);
   }
-  const listeners={pointermove:move,pointerdown:press,touchstart:touchStart,touchmove:touchMove,touchend:touchEnd,touchcancel:touchEnd};
+  const listeners=ambientOnly?{pointermove:move,pointerdown:press}:{pointermove:move,pointerdown:press,touchstart:touchStart,touchmove:touchMove,touchend:touchEnd,touchcancel:touchEnd};
   resize();frame=requestAnimationFrame(animate);
-  if(!ambientOnly)for(const [type,handler] of Object.entries(listeners))window.addEventListener(type,handler,{passive:true});
+  for(const [type,handler] of Object.entries(listeners))window.addEventListener(type,handler,{passive:true});
   window.addEventListener('resize',resize);
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
   observer?.observe(canvas.parentElement);
   return()=>{
    cancelAnimationFrame(frame);observer?.disconnect();
-   if(!ambientOnly)for(const [type,handler] of Object.entries(listeners))window.removeEventListener(type,handler);
+   for(const [type,handler] of Object.entries(listeners))window.removeEventListener(type,handler);
    window.removeEventListener('resize',resize);
   };
  },[ambientOnly]);

@@ -597,3 +597,14 @@
 .style-studio .footer-view-buttons button{border-radius:3px}
 .modern-dark .journey-rain{opacity:.72}
 @media(max-width:700px){.footer-design-options{order:3;width:100%;padding-top:7px}}
+
+.modern-shell .journey-umbrella.umbrella-dropping{pointer-events:none;animation:umbrella-drop-in .92s cubic-bezier(.28,.63,.51,1) both}
+@keyframes umbrella-drop-in{
+ 0%{transform:translate(calc(-50% + var(--drop-x)),calc(-50% + var(--drop-y))) scale(.55) rotate(-18deg);opacity:.15}
+ 64%{transform:translate(-50%,-38%) rotate(9deg);opacity:1}
+ 75%{transform:translate(calc(-50% - 5px),-54%) rotate(-10deg)}
+ 85%{transform:translate(calc(-50% + 4px),-49%) rotate(7deg)}
+ 94%{transform:translate(calc(-50% - 2px),-50%) rotate(-3deg)}
+ 100%{transform:translate(-50%,-50%) rotate(0deg);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.modern-shell .journey-umbrella.umbrella-dropping{animation:none;pointer-events:auto}}

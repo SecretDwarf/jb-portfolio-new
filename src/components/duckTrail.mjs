@@ -40,3 +40,7 @@ export function isDuckCovered(duck,umbrella,target){
  const dx=duck.x-umbrella.x,dy=duck.y-umbrella.y;
  return Math.hypot(dx,dy-36)<58 || (isStraightDown(duck,target)&&Math.abs(dx)<50&&dy>=28);
 }
+
+export function isInUmbrellaShadow(pixel,umbrella){
+ return !!umbrella&&Math.abs(pixel.x+((pixel.size||2)/2)-umbrella.x)<34&&pixel.y>=umbrella.y-15;
+}

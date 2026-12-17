@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {isDuckCovered,planDuckTrail} from '../src/components/duckTrail.mjs';
+import {isDuckCovered,isInUmbrellaShadow,planDuckTrail} from '../src/components/duckTrail.mjs';
 test('desktop crosses the gap without crossing the cards',()=>{
  const cards=[{kind:'hero',left:100,right:900,top:30,bottom:510},{kind:'work',left:36,right:475,top:564,bottom:814},{kind:'about',left:525,right:964,top:564,bottom:814},{left:36,right:964,top:868,bottom:1130}];
  const pts=planDuckTrail(1000,cards);
@@ -27,4 +27,12 @@ test('long umbrella reach works only while moving directly downhill',()=>{
  assert.equal(isDuckCovered(duck,below,{x:90,y:560}),false);
  assert.equal(isDuckCovered(duck,side,{x:90,y:560}),false);
  assert.equal(isDuckCovered(duck,{x:90,y:430},{x:150,y:460}),true);
+});
+
+test('umbrella clips pixels below the canopy but not overhead or beside it',()=>{
+ const umbrella={x:190,y:110};
+ assert.equal(isInUmbrellaShadow({x:189,y:300,size:4},umbrella),true);
+ assert.equal(isInUmbrellaShadow({x:189,y:80,size:4},umbrella),false);
+ assert.equal(isInUmbrellaShadow({x:232,y:300,size:4},umbrella),false);
+ assert.equal(isInUmbrellaShadow({x:189,y:300},null),false);
 });
