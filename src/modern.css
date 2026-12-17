@@ -268,3 +268,71 @@
  .style-arcade .duck-field{height:158px}
  .crt-controls{height:32px}
 }
+
+/* Studio: an original editor-inspired workspace, with live file navigation. */
+.style-studio{--editor-shell:#dce7f4;--editor-sidebar:#eaf0f8;--editor-tab:#cbd9eb;--editor-paper:#f9fbff;--editor-ink:#284868;--editor-code:#0e7591;--editor-keyword:#7655aa}
+.style-studio.modern-dark{--editor-shell:#14263c;--editor-sidebar:#101d30;--editor-tab:#1a2c43;--editor-paper:#0c1729;--editor-ink:#a8bed8;--editor-code:#78d8e4;--editor-keyword:#c5a2ff}
+.style-studio .modern-nav{border-bottom:0}
+.studio-workbench{width:min(1440px,100%);margin:0 auto 20px;display:grid;grid-template-columns:205px minmax(0,1fr);flex:1;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--editor-shell)}
+.studio-workbench.explorer-closed{grid-template-columns:116px minmax(0,1fr)}
+.studio-explorer{background:var(--editor-sidebar);border-right:1px solid var(--line);min-width:0;padding:14px 8px;color:var(--editor-ink)}
+.modern-shell .studio-explorer-toggle{display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:700;border:0;background:none;padding:9px 5px;width:100%;text-align:left;min-height:36px}
+.studio-tree>p{font-family:ui-monospace,monospace;font-size:12px;font-weight:650;margin:8px 6px 12px;overflow:hidden;text-overflow:ellipsis}
+.studio-tree a{display:flex;align-items:center;gap:7px;padding:10px 7px;margin:2px 0;border-left:2px solid transparent;font-size:12px;white-space:nowrap}
+.studio-tree a span:not(.file-type){font-family:ui-monospace,monospace}
+.studio-tree a.active{background:var(--editor-tab);border-left-color:var(--accent);color:var(--fg)}
+.studio-tree a:hover,.studio-editor-bar a:hover{background:var(--editor-shell)}
+.file-type{font:700 9px/1.5 ui-monospace,monospace!important;color:var(--editor-code)!important}
+.file-type.md{color:var(--editor-keyword)!important}
+.studio-tree-dot{width:5px;height:5px;background:var(--accent);border-radius:50%;margin-left:auto;opacity:0}
+.studio-tree a.active .studio-tree-dot{opacity:1}
+.studio-editor{display:flex;flex-direction:column;min-width:0;background:var(--editor-paper)}
+.studio-editor-bar{background:var(--editor-tab);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+.studio-editor-bar nav{display:flex;align-items:stretch;width:max-content;min-width:100%}
+.studio-editor-bar a{position:relative;display:flex;align-items:center;gap:9px;padding:12px 16px;border-right:1px solid var(--line);min-height:43px;font:12px ui-monospace,monospace;color:var(--editor-ink)}
+.studio-editor-bar a.active{background:var(--editor-paper);color:var(--fg)}
+.studio-editor-bar a.active::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);animation:studio-tab-in .3s ease-out}
+.studio-breadcrumb{display:flex;align-items:center;gap:9px;padding:10px 20px;font:11px ui-monospace,monospace;color:var(--editor-ink);border-bottom:1px solid var(--line)}
+.studio-breadcrumb span{font:inherit}
+.studio-cursor{display:inline-block;width:6px;height:13px;background:var(--accent);animation:studio-blink 1.3s steps(1,end) infinite}
+.studio-editor-content{flex:1;min-width:0;animation:studio-open .32s ease-out}
+.studio-status{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--editor-tab);border-top:1px solid var(--line);font-size:11px;color:var(--editor-ink)}
+.studio-status span,.studio-status a{display:inline-flex;align-items:center;gap:6px;font:inherit}
+.studio-status i{width:6px;height:6px;border-radius:50%;background:#38ab7b;box-shadow:0 0 0 3px #38ab7b20}
+.style-studio .modern-main{padding:clamp(24px,4vw,58px);width:100%}
+.style-studio .modern-home{gap:32px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.style-studio .modern-hero h1{font-size:clamp(50px,7vw,108px)}
+.style-studio .modern-resume,.style-studio .modern-contact{gap:28px}
+.style-studio .modern-projects article{transition:transform .2s ease,box-shadow .2s ease}
+.style-studio .modern-projects article:hover{transform:translateY(-3px);box-shadow:0 8px 18px #17467d20}
+.studio-code-line{font:clamp(10px,1.3vw,15px)/1.8 ui-monospace,monospace;color:var(--editor-ink);margin-top:20px;white-space:nowrap;overflow:hidden;width:max-content;max-width:100%;animation:studio-code-in .85s steps(30,end) both}
+.studio-code-line span{font:inherit;color:var(--editor-keyword)}.studio-code-line b{font:inherit;color:var(--editor-code)}.studio-code-line i{font:inherit;color:var(--accent)}
+@keyframes studio-open{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes studio-blink{50%{opacity:0}}
+@keyframes studio-tab-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes studio-code-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media(max-width:1050px){.studio-workbench{grid-template-columns:166px minmax(0,1fr)}.style-studio .modern-contact,.style-studio .modern-home{grid-template-columns:1fr}.style-studio .modern-projects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.studio-workbench,.studio-workbench.explorer-closed{grid-template-columns:1fr;margin-bottom:0;border-radius:0}.studio-explorer{border-right:0;border-bottom:1px solid var(--line);padding:4px 10px}.studio-tree>p{display:none}.studio-tree{display:flex;flex-wrap:wrap;gap:3px 5px}.studio-tree a{font-size:10px;padding:5px 6px;min-height:38px}.studio-editor-bar a{font-size:11px;padding:9px 12px}.studio-breadcrumb{padding:10px 16px}.style-studio .modern-main{padding:26px 18px}.style-studio .modern-projects,.style-studio .modern-resume{grid-template-columns:1fr}.style-studio .modern-hero h1{font-size:clamp(49px,15vw,90px)}.studio-status{gap:8px;padding-inline:9px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.studio-editor-content,.studio-code-line,.studio-cursor,.studio-editor-bar a.active::before{animation:none}.style-studio .modern-projects article{transition:none}}
+
+/* Sculpted hardware controls: crosspad and two real game buttons. */
+.modern-shell .sneeke-dialog.sneeke-console{background:linear-gradient(140deg,#b6d2df 0%,#89a9c7 48%,#667aab 100%);border-color:#49617d;border-radius:22px 22px 40px 40px}
+.modern-shell .sneeke-console .game-screen{border-radius:15px 15px 25px 25px}
+.console-controller{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 15px;margin:13px 0 6px;padding:1px 10px 4px;position:relative}
+.console-dpad{width:132px;height:132px;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);justify-self:center;filter:drop-shadow(0 3px 1px #15243b88);touch-action:manipulation}
+.modern-shell .sneeke-console .console-dpad button{width:44px;height:44px;min-width:0;min-height:0;box-shadow:none;border:0;border-radius:0;background:#253347;color:#afc6d8;touch-action:manipulation;font-weight:800;padding:0;outline-offset:1px}
+.modern-shell .sneeke-console .console-dpad button:active{transform:none;background:#102038;color:white;box-shadow:inset 0 2px 4px #0007}
+.modern-shell .sneeke-console .console-dpad .dpad-up{grid-area:1/2;border-radius:8px 8px 0 0}
+.modern-shell .sneeke-console .console-dpad .dpad-down{grid-area:3/2;border-radius:0 0 8px 8px}
+.modern-shell .sneeke-console .console-dpad .dpad-left{grid-area:2/1;border-radius:8px 0 0 8px}
+.modern-shell .sneeke-console .console-dpad .dpad-right{grid-area:2/3;border-radius:0 8px 8px 0}
+.dpad-center{grid-area:2/2;background:#253347;display:grid;place-items:center}
+.dpad-center::after{content:"";width:24px;height:24px;background:#1b293d;border-radius:50%;box-shadow:inset 0 2px 3px #0005}
+.console-actions{display:flex;gap:15px;justify-self:center;align-items:center;transform:rotate(-10deg)}
+.console-actions>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.console-actions span{font-size:10px;font-weight:700;transform:rotate(10deg);color:#23364b}
+.modern-shell .sneeke-console .console-actions button{width:54px;height:54px;border-radius:50%;font-size:20px;font-weight:800;border:2px solid #263654;box-shadow:0 4px 0 #283957,inset 0 2px 1px #ffffff33;touch-action:manipulation}
+.modern-shell .sneeke-console .console-actions button:active{transform:translateY(3px);box-shadow:0 1px 0 #283957}
+.modern-shell .sneeke-console .console-a{background:#315cae;color:#fff}.modern-shell .sneeke-console .console-b{background:#6b497b;color:#fff}
+.console-speaker{grid-column:2;justify-self:end;width:64px;height:16px;border-radius:8px;background:repeating-linear-gradient(90deg,#24364c 0 2px,transparent 2px 7px);opacity:.6}
+@media(max-width:450px){.console-controller{padding-inline:0;gap:5px}.console-actions{gap:9px}.modern-shell .sneeke-console .console-actions button{width:48px;height:48px}.sneeke-console .game-board{width:min(100%,38vh)}}
