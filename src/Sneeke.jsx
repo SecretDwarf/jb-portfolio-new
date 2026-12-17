@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {SIZE,start,advance} from './sneekeEngine.mjs';
 
-export function Sneeke({onClose}) {
+export function Sneeke({onClose,thanks=false}) {
   const [game,setGame]=useState(()=>start()), next=useRef('right'), board=useRef(null), dialog=useRef(null);
   const [best,setBest]=useState(()=>{try{return Number(localStorage.getItem('sneeke-best'))||0;}catch{return 0;}});
   useEffect(()=>{const element=dialog.current;element.showModal();return()=>{if(element.open)element.close();};},[]);
@@ -14,6 +14,7 @@ export function Sneeke({onClose}) {
   const occupied=new Set(game.body.map(([x,y])=>y*SIZE+x));
   return <dialog ref={dialog} className="sneeke-dialog" onCancel={e=>{e.preventDefault();onClose();}} aria-labelledby="sneeke-title">
     <header className="sneeke-head"><div><h2 id="sneeke-title">Sneeke</h2><p>Maze arcade · HackUSU 2023</p></div><button type="button" className="game-close" onClick={onClose} aria-label="Close game">×</button></header>
+    {thanks&&<div className="sneeke-thanks" role="status"><strong>Thank you!</strong> Your message was sent. Enjoy a game while you wait.</div>}
     <div className="game-stats"><b>Score {game.total}</b><b>Level {game.level}</b><b>Best {best}</b></div>
     <div className="game-board" role="application" tabIndex={0} ref={board} onKeyDown={keyDown} aria-label="Sneeke game board; arrow keys or WASD to steer, space to pause">
       {game.grid.flatMap((row,y)=>row.map((open,x)=>{const i=y*SIZE+x;const head=game.body[0][0]===x&&game.body[0][1]===y;const fruit=game.fruit?.[0]===x&&game.fruit?.[1]===y;return <div key={i} className={head?'game-head':occupied.has(i)?'game-snake':fruit?'game-fruit':open?'game-floor':'game-wall'}/>;}))}
