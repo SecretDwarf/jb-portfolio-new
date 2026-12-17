@@ -608,3 +608,16 @@
  100%{transform:translate(-50%,-50%) rotate(0deg);opacity:1}
 }
 @media(prefers-reduced-motion:reduce){.modern-shell .journey-umbrella.umbrella-dropping{animation:none;pointer-events:auto}}
+
+/* The confirmation replaces the form. The SVG and its native button share a box. */
+.modern-shell .parchment-receipt{margin-top:12px}
+.quill-stage{position:relative;width:100%;max-width:430px}
+.modern-shell .quill-inkwell-button{position:absolute;left:83%;top:76%;transform:translate(-50%,-50%);width:max(44px,14%);height:max(44px,33%);padding:0;border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer}
+.modern-shell .quill-inkwell-button:hover,.modern-shell .quill-inkwell-button:focus-visible{background:#f9edbf30;border-color:#79512f;outline:2px solid #79512f;outline-offset:2px}
+.modern-shell .receipt-paper .quill-restart-tip{font-size:.86rem;font-weight:700}
+@media(max-width:700px){
+ .modern-shell.style-arcade .modern-home.journey-active{padding-inline:36px}
+ .style-arcade .journey-duck{width:26px;height:23px}
+ .style-arcade .journey-duck svg{width:26px;height:23px}
+ .modern-shell .receipt-paper{padding-inline:14px}
+}

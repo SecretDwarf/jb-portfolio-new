@@ -21,14 +21,20 @@ export function planDuckTrail(width,cards){
   const exit=next?(togetherBottom+next.top)/2:togetherBottom+24;
   return [{x:left,y:approach},{x:gap,y:approach},{x:gap,y:exit},{x:right,y:exit},{x:right,y:finish},{x:width/2,y:finish}];
  }
- // Keep the duck in the outside aisle when the cards are stacked.
- const points=[{x:left,y:rows[0].bottom+22}];
- if(cards.length===rows.length){
-  points.push({x:left,y:bottom+24},{x:left,y:finish},{x:width/2,y:finish});
- }else{
-  rows.slice(1).forEach((r,i)=>{const x=i%2?left:right;points.push({x,y:points.at(-1).y},{x,y:r.bottom+20});});
-  points.push({x:points.at(-1).x,y:finish},{x:width/2,y:finish});
+ // On stacked layouts, cross each real gap and go around the next card
+ // on the opposite edge. Never cut diagonally across a card.
+ const points=[{x:left,y:rows[1]?(rows[0].bottom+rows[1].top)/2:bottom+24}];
+ let side=left;
+ for(let i=1;i<rows.length;i++){
+  const before=points.at(-1).y;
+  if(rows[i].top-rows[i-1].bottom>=30){
+   side=side===left?right:left;
+   points.push({x:side,y:before});
+  }
+  const after=rows[i+1]?(rows[i].bottom+rows[i+1].top)/2:bottom+24;
+  points.push({x:side,y:after});
  }
+ points.push({x:side,y:finish},{x:width/2,y:finish});
  return points;
 }
 

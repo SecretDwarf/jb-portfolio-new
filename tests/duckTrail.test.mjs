@@ -12,10 +12,15 @@ test('desktop crosses the gap without crossing the cards',()=>{
   assert.ok(cards.every(c=>y+13<c.top||y-13>c.bottom||x+16<c.left||x-16>c.right));
  }
 });
-test('stacked cards keep the original outside aisle',()=>{
- const cards=[{left:32,right:328,top:0,bottom:350},{kind:'work',left:32,right:328,top:405,bottom:640},{kind:'about',left:32,right:328,top:695,bottom:874}];
+test('stacked phone cards weave right, left, then right without overlapping',()=>{
+ const cards=[{left:32,right:328,top:0,bottom:350},{kind:'work',left:32,right:328,top:405,bottom:640},{kind:'about',left:32,right:328,top:695,bottom:874},{left:32,right:328,top:928,bottom:1300}];
  const pts=planDuckTrail(360,cards);
- assert.equal(pts[0].x,18); assert.equal(pts[1].x,18); assert.deepEqual(pts.at(-1),{x:180,y:969});
+ assert.deepEqual(pts.slice(0,6),[{x:18,y:377.5},{x:342,y:377.5},{x:342,y:667.5},{x:18,y:667.5},{x:18,y:901},{x:342,y:901}]);
+ assert.deepEqual(pts.at(-1),{x:180,y:1395});
+ for(let i=1;i<pts.length;i++)for(let k=0;k<=100;k++){
+  const a=pts[i-1],b=pts[i],x=a.x+(b.x-a.x)*k/100,y=a.y+(b.y-a.y)*k/100;
+  assert.ok(cards.every(c=>y+13<c.top||y-13>c.bottom||x+13<c.left||x-13>c.right));
+ }
 });
 
 test('long umbrella reach works only while moving directly downhill',()=>{

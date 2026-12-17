@@ -17,7 +17,7 @@ const rest=`translate(${inkX} ${inkY+4}) rotate(-16)`;
 const blend=(a,b,k)=>a+(b-a)*k;
 const ease=k=>k*k*(3-2*k);
 
-export default function QuillReceipt(){
+export default function QuillReceipt({onRestart}){
  const scene=useRef(null),gradient=useId();
  useLayoutEffect(()=>{
   const svg=scene.current,motion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -68,7 +68,8 @@ export default function QuillReceipt(){
   place(first.x,first.y-8,-7);frame=requestAnimationFrame(paint);
   return()=>cancelAnimationFrame(frame);
  },[]);
- return <div className="parchment-receipt" role="status"><div className="receipt-paper">
+ return <div className="parchment-receipt"><div className="receipt-paper">
+  <div className="quill-stage">
   <strong className="receipt-accessible">Thank you.</strong>
   <svg ref={scene} className="quill-scene" viewBox="0 0 388 132" aria-hidden="true">
    <defs><linearGradient id={gradient} x1="0%" y1="100%" x2="100%" y2="0%"><stop stopColor="#ad7b48"/><stop offset=".48" stopColor="#ede1c6"/><stop offset="1" stopColor="#fff8e9"/></linearGradient></defs>
@@ -87,7 +88,11 @@ export default function QuillReceipt(){
     <path d="m0 0 7-13 3 2Z" fill="#38271e"/>
    </g>
    <path d="M307 91q6 5 15 5t15-5" fill="none" stroke="#79929b" strokeWidth="2"/>
+   <path className="quill-inkwell-arrow" d="M372 111q3-27-18-21m6-7-8 7 10 5" fill="none" stroke="#79512f" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
-  <p>Your message has been sent. I appreciate you reaching out.</p>
+  <button className="quill-inkwell-button" type="button" aria-label="Send another message" onClick={onRestart}/>
+  </div>
+  <p role="status">Your message has been sent. I appreciate you reaching out.</p>
+  <p className="quill-restart-tip">Use the inkwell to send another message.</p>
  </div></div>;
 }
