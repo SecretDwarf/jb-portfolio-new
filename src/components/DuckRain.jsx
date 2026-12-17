@@ -13,13 +13,13 @@ export default function DuckRain({onStart,onHappy}){
  };
  const move=x=>{game.current=moveUmbrella(game.current,x);setPosition(game.current.umbrella);};
  const down=e=>{
-  e.preventDefault();const bounds=field.current.getBoundingClientRect();
+  e.preventDefault();const bounds=canvas.current.getBoundingClientRect();
   start();drag.current={id:e.pointerId,dx:e.clientX-bounds.left-game.current.umbrella*bounds.width};
   e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.focus({preventScroll:true});
  };
  const motion=e=>{
   if(drag.current?.id!==e.pointerId)return;
-  const bounds=field.current.getBoundingClientRect();
+  const bounds=canvas.current.getBoundingClientRect();
   move((e.clientX-bounds.left-drag.current.dx)/bounds.width);
  };
  const up=e=>{if(drag.current?.id===e.pointerId)drag.current=null;};
@@ -89,11 +89,11 @@ export default function DuckRain({onStart,onHappy}){
   return()=>{cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',resize);};
  },[]);
  return <section className="duck-rain" aria-label="Help the duckling">
-  <div ref={field} className="duck-field">
+  <div className="duck-crt-cabinet"><div ref={field} className="duck-field">
    <canvas ref={canvas} aria-hidden="true"/>
    <button type="button" aria-label="Drag the umbrella to help the duckling; use left and right arrow keys" className="duck-umbrella" style={{left:(position*100)+'%'}} onPointerDown={down} onPointerMove={motion} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onKeyDown={keyboard} onClick={e=>{if(e.detail===0)start();}}/>
    {(phase==='thanks'||phase==='retry')&&<div className="duck-speech">{phase==='thanks'?'Thank you!':'Try again?'}</div>}
-  </div>
+  </div><div className="crt-controls" aria-hidden="true"><span className="crt-led"/><span className="crt-speaker"/><span className="crt-dial"/></div></div>
   <p role="status">{message[phase]}{phase==='thanks'||phase==='retry'?' Drag or tap the umbrella to play again.':''}</p>
  </section>;
 }
