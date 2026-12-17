@@ -195,3 +195,13 @@
 .style-arcade .duck-rain{margin-top:-24px}
 @media(prefers-reduced-motion:reduce){.rain-trigger svg{animation:none}}
 .rain-trigger.rain-complete svg{animation:none}
+
+/* Secondary contact methods follow the primary message form. */
+.contact-links{width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.modern-shell .contact-links a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:6px;font-weight:600;font-size:14px;color:var(--fg);transition:background .15s,color .15s,border-color .15s}
+.contact-links svg{width:21px;height:21px;flex:none}
+.modern-shell .contact-links a:hover{color:var(--accent);background:var(--surface);border-color:var(--accent)}
+.style-arcade .contact-links a{border-radius:0;font-family:inherit}
+.style-studio .contact-links{border-color:#315277}
+.style-studio .contact-links a{color:#bce6ff;border-color:#315277;border-radius:3px}
+.style-studio .contact-links a:hover{background:#12243a;color:#e4f1ff;border-color:#8ed5ff}
