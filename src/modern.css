@@ -472,3 +472,39 @@
 @media(max-width:640px){.modern-shell .modern-projects{grid-template-columns:1fr;gap:22px}}
 @media(hover:none){.project-card-link .project-card-hover{inset:auto 0 0;opacity:1;background:var(--card-bg);padding:8px;font-size:12px}.modern-projects article:is(:hover,:focus-within) :is(.project-card-image,.project-card-placeholder){opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.project-card-image,.project-card-placeholder,.project-card-hover{transition:none!important;transform:none!important}.modern-projects article.reveal-pending{opacity:1}}
+
+
+/* Handwritten receipt: feather nib crosses the parchment, then rests in ink. */
+.receipt-accessible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.receipt-paper .quill-scene{display:block;width:100%;height:auto;max-width:430px;overflow:visible}
+.quill-scene .quill-ink-reveal{transform-origin:0 0;animation:ink-written 3.8s ease both}
+.quill-scene .quill-pen{transform:translate(306px,60px);animation:quill-write-and-rest 3.8s ease-in-out both}
+@keyframes ink-written{0%,12%{transform:scaleX(0)}65%,100%{transform:scaleX(1)}}
+@keyframes quill-write-and-rest{0%,12%{transform:translate(12px,65px) rotate(-5deg)}25%{transform:translate(55px,68px) rotate(3deg)}40%{transform:translate(110px,67px) rotate(-3deg)}52%{transform:translate(165px,68px) rotate(2deg)}65%{transform:translate(218px,66px) rotate(0deg)}76%{transform:translate(263px,16px) rotate(-18deg)}100%{transform:translate(306px,60px) rotate(0deg)}}
+@media(prefers-reduced-motion:reduce){.quill-scene .quill-ink-reveal,.quill-scene .quill-pen{animation:none}}
+/* Page-wide duckling journey through real project-card aisles. */
+.modern-shell .journey-active{position:relative;isolation:isolate;padding-bottom:125px}
+.modern-shell .journey-active .modern-projects{row-gap:44px}
+.modern-shell .journey-trigger{margin-top:0;margin-bottom:0}
+.duck-journey{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:visible}
+.journey-rain{position:absolute;inset:0;opacity:.12;background:repeating-linear-gradient(95deg,transparent 0 22px,#3a8ffb 23px 24px,transparent 25px 49px);background-size:100% 60px;mask-image:repeating-linear-gradient(0deg,transparent 0 22px,#000 23px 37px,transparent 38px 60px);animation:journey-rain 1.1s linear infinite}
+@keyframes journey-rain{to{background-position:0 60px;mask-position:0 60px}}
+.journey-duck,.journey-family,.journey-umbrella{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:flex-end;justify-content:center}
+.journey-duck{width:32px;height:28px;filter:drop-shadow(0 2px 1px #152d4f55)}
+.journey-duck svg{width:32px;height:28px}
+.duck-walking svg{animation:duck-step .22s steps(2,end) infinite}
+@keyframes duck-step{50%{transform:translateY(-2px)}}
+.modern-shell .journey-umbrella{width:76px;height:66px;padding:0;border:0;background:none;pointer-events:auto;touch-action:none;cursor:grab;z-index:3;filter:drop-shadow(0 3px 2px #17355a55)}
+.journey-umbrella:active{cursor:grabbing}
+.journey-umbrella svg{width:100%;height:100%}
+.journey-family{width:118px;height:64px;gap:4px;transform:translate(-50%,-62%)}
+.journey-family svg{width:28px;height:27px;z-index:1}
+.journey-family svg:first-of-type,.journey-family svg:last-of-type{width:39px;height:38px}
+.journey-shelter{position:absolute;inset:0 0 0;border-top:8px solid #285387;border-inline:4px solid #285387;background:#7db5db40}
+.journey-thanks{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--surface);border:2px solid var(--accent);padding:8px;font-size:12px;color:var(--fg)}
+.journey-hud{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 22px);display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--accent);box-shadow:3px 3px 0 var(--accent);padding:8px 12px;z-index:10;pointer-events:auto}
+.modern-shell .journey-hud p{font-size:13px;line-height:1.4;color:var(--fg);margin:0}
+.journey-hud button{font-size:23px;background:transparent;border:0;color:var(--fg);min-width:35px;min-height:35px}
+@media(prefers-reduced-motion:reduce){.journey-rain,.duck-walking svg{animation:none}}
+/* The journey lives on the home page, leaving Projects a quiet gallery. */
+.modern-shell.style-arcade .modern-home.journey-active{padding-bottom:145px;row-gap:54px}
