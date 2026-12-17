@@ -3,12 +3,13 @@ import {newWalk,startWalk,advanceWalk,moveUmbrella} from '../duckRain.mjs';
 
 const message={idle:'Drag the umbrella to help the duckling.',walking:'Keep the umbrella over the duckling.',thanks:'Thank you for keeping me dry!',retry:'A little wet! Try again?'};
 
-export default function DuckRain(){
+export default function DuckRain({onStart,onHappy}){
  const canvas=useRef(null),field=useRef(null),game=useRef(newWalk()),drag=useRef(null);
  const [phase,setPhase]=useState('idle'),[position,setPosition]=useState(.08);
+ const happyCallback=useRef(onHappy);happyCallback.current=onHappy;
  const start=()=>{
   if(game.current.phase==='walking')return;
-  game.current=startWalk(game.current);setPosition(game.current.umbrella);setPhase('walking');
+  game.current=startWalk(game.current);setPosition(game.current.umbrella);setPhase('walking');onStart?.();
  };
  const move=x=>{game.current=moveUmbrella(game.current,x);setPosition(game.current.umbrella);};
  const down=e=>{
@@ -47,14 +48,16 @@ export default function DuckRain(){
    const g=game.current;
    if(g.phase!==prev.phase){
     setPhase(g.phase);
+    if(g.phase==='thanks')happyCallback.current?.();
     if(g.phase==='thanks'||g.phase==='retry'){
      game.current=moveUmbrella(g,.08);setPosition(game.current.umbrella);drag.current=null;
     }
    }
    ctx.clearRect(0,0,w,h);
    const ground=h-26,x=g.duck*w,ux=g.umbrella*w,shelterX=w*.89;
+   if(g.phase==='thanks'){rect(w*.96-12,14,24,24,'#f4ca63');rect(w*.96-16,20,32,12,'#f4ca63');}
    // Rain is occluded beneath the movable canopy and the shelter roof.
-   if(!reduced.matches){
+   if(!reduced.matches&&g.phase!=='thanks'){
     for(const r of rain){
      r.y+=r.v*dt;if(r.y>ground){r.y=0;r.x=Math.random()*w;}
      if((Math.abs(r.x-ux)<width&&r.y>43)||(Math.abs(r.x-shelterX)<31&&r.y>ground-61))continue;
