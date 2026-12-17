@@ -31,3 +31,12 @@ export function planDuckTrail(width,cards){
  }
  return points;
 }
+
+export function isStraightDown(duck,target){
+ return !!target&&Math.abs(duck.x-target.x)<.8&&target.y-duck.y>.8;
+}
+
+export function isDuckCovered(duck,umbrella,target){
+ const dx=duck.x-umbrella.x,dy=duck.y-umbrella.y;
+ return Math.hypot(dx,dy-36)<58 || (isStraightDown(duck,target)&&Math.abs(dx)<50&&dy>=28);
+}

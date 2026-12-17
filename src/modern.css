@@ -502,9 +502,14 @@
 .journey-family svg.journey-adult{width:31px;height:30px}
 .journey-family svg.journey-house{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 1px #101a3459)}
 .journey-thanks{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--surface);border:2px solid var(--accent);padding:8px;font-size:12px;color:var(--fg)}
-.journey-hud{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 22px);display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--accent);box-shadow:3px 3px 0 var(--accent);padding:8px 12px;z-index:10;pointer-events:auto}
-.modern-shell .journey-hud p{font-size:13px;line-height:1.4;color:var(--fg);margin:0}
-.journey-hud button{font-size:23px;background:transparent;border:0;color:var(--fg);min-width:35px;min-height:35px}
+.journey-hud{position:fixed;right:clamp(20px,4vw,64px);bottom:calc(env(safe-area-inset-bottom,0px) + clamp(30px,6vh,58px));z-index:10;display:grid;grid-template-columns:40px minmax(0,1fr) 42px;align-items:center;gap:12px;width:min(430px,calc(100vw - 36px));box-sizing:border-box;padding:13px 13px 13px 15px;background:var(--surface);color:var(--fg);border:2px solid var(--accent);box-shadow:4px 4px 0 var(--accent),0 12px 26px #09152566;pointer-events:none}
+.journey-hud-badge{display:grid;align-items:center;justify-items:center;width:38px;height:38px;background:#20394b;border:2px solid #739b9b;box-sizing:border-box}
+.journey-hud-badge svg{width:26px;height:25px}
+.journey-hud-copy strong{display:block;margin-bottom:4px;font-size:.81rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.modern-shell .journey-hud p{font-size:.85rem;line-height:1.45;color:var(--fg);margin:0}
+.journey-hud button{pointer-events:auto;display:grid;place-items:center;min-height:42px;min-width:42px;padding:0;background:transparent;border:1px solid var(--line);color:var(--fg);font-size:22px}
+.journey-hud button:hover,.journey-hud button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:700px){.journey-hud{right:50%;transform:translateX(50%);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);grid-template-columns:32px minmax(0,1fr) 42px;gap:9px;padding:10px}.journey-hud-badge{width:32px;height:32px}.journey-hud p{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.journey-rain,.duck-walking svg{animation:none}}
 /* The journey lives on the home page, leaving Projects a quiet gallery. */
 .modern-shell.style-arcade .modern-home.journey-active{padding-bottom:145px;row-gap:54px}

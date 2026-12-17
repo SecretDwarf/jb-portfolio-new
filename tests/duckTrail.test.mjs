@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {planDuckTrail} from '../src/components/duckTrail.mjs';
+import {isDuckCovered,planDuckTrail} from '../src/components/duckTrail.mjs';
 test('desktop crosses the gap without crossing the cards',()=>{
  const cards=[{kind:'hero',left:100,right:900,top:30,bottom:510},{kind:'work',left:36,right:475,top:564,bottom:814},{kind:'about',left:525,right:964,top:564,bottom:814},{left:36,right:964,top:868,bottom:1130}];
  const pts=planDuckTrail(1000,cards);
@@ -16,4 +16,15 @@ test('stacked cards keep the original outside aisle',()=>{
  const cards=[{left:32,right:328,top:0,bottom:350},{kind:'work',left:32,right:328,top:405,bottom:640},{kind:'about',left:32,right:328,top:695,bottom:874}];
  const pts=planDuckTrail(360,cards);
  assert.equal(pts[0].x,18); assert.equal(pts[1].x,18); assert.deepEqual(pts.at(-1),{x:180,y:969});
+});
+
+test('long umbrella reach works only while moving directly downhill',()=>{
+ const duck={x:90,y:460},high={x:112,y:90},below={x:90,y:530},side={x:150,y:90};
+ assert.equal(isDuckCovered(duck,high,{x:90,y:560}),true);
+ assert.equal(isDuckCovered(duck,high,{x:150,y:460}),false);
+ assert.equal(isDuckCovered(duck,high,{x:91,y:560}),false);
+ assert.equal(isDuckCovered(duck,high,{x:90,y:360}),false);
+ assert.equal(isDuckCovered(duck,below,{x:90,y:560}),false);
+ assert.equal(isDuckCovered(duck,side,{x:90,y:560}),false);
+ assert.equal(isDuckCovered(duck,{x:90,y:430},{x:150,y:460}),true);
 });

@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {planDuckTrail} from './duckTrail.mjs';
+import {isDuckCovered,isStraightDown,planDuckTrail} from './duckTrail.mjs';
 
-const speed=155,cover=58;
+const speed=155;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function trail(page,list){
  const base=page.getBoundingClientRect();
@@ -10,11 +10,25 @@ function trail(page,list){
   return {kind:el.classList.contains('selected-work')?'work':el.classList.contains('modern-about')?'about':null,left:b.left-base.left,top:b.top-base.top,right:b.right-base.left,bottom:b.bottom-base.top};
  }));
 }
-function PixelHouse(){return <svg className="journey-house" viewBox="0 0 104 68" aria-hidden="true" shapeRendering="crispEdges"><path d="M15 59h74v5H15z" fill="#21334b"/><path d="M23 30h58v29H23Z" fill="#bd7d50"/><path d="M26 31h52v4H26zm0 11h52v2H26zm0 9h52v2H26z" fill="#e7ad73"/><path d="M68 9h9v19h-9z" fill="#764257"/><path d="M66 7h13v4H66z" fill="#a8656b"/><path d="M17 30h7v-5h7v-5h7v-5h7v-5h14v5h7v5h7v5h7v5h7v5H17Z" fill="#473c61"/><path d="M23 30h8v-5h7v-5h7v-5h14v5h7v5h7v5h8v2H23Z" fill="#a9626c"/><path d="M29 38h14v12H29zm32 0h14v12H61Z" fill="#6e4650"/><path d="M31 40h4v8h-4zm6 0h4v8h-4zm26 0h4v8h-4zm6 0h4v8h-4z" fill="#ffdc84"/><path d="M46 43h12v16H46z" fill="#303c53"/><path d="M48 45h8v5h-8z" fill="#f3ba79"/><path d="M54 53h2v2h-2z" fill="#ffd785"/><path d="M43 59h18v4H43z" fill="#e4bda0"/><path d="M4 63h24v3H4zm71 0h25v3H75z" fill="#628a78"/></svg>}
+function PixelHouse(){return <svg className="journey-house" viewBox="0 0 112 76" aria-hidden="true" shapeRendering="crispEdges">
+ <path d="M8 67h96v5H8zM17 72h77v3H17z" fill="#263c35"/>
+ <path d="M8 21h6v-9h10V6h18v4h10v7h8v-6h10V5h17v4h11v7h8v10h5v9h-8v6H9v-6H3v-7h5z" fill="#183f3b"/>
+ <path d="M9 21h9v-8h11V8h13v6h10v8h7v6H9zm55-4h8V8h13v5h12v8h9v10H58v-6h6z" fill="#326953"/>
+ <path d="M20 14h8v-4h13v5h8v6H16v-4h4zm58-2h11v4h10v6H70v-5h8z" fill="#568764"/>
+ <path d="M27 28h13v7h7v7h18v-7h7v-7h13v11h-6v21h7v7H63V55H49v12H25v-6h7V40h-5z" fill="#513b36"/>
+ <path d="M31 31h8v9h7v6h20v-6h7v-9h8v8h-7v21h6v5H64V55H48v10H31v-5h5V39h-5z" fill="#916344"/>
+ <path d="M39 43h6v4h8v4h6v-4h8v-4h6v11h-7v-2H46v2h-7z" fill="#ac7e53"/>
+ <path d="M46 57h4v-4h12v4h4v11H46z" fill="#281f2b"/>
+ <path d="M50 58h3v-3h6v3h3v10H50z" fill="#f0b86e"/>
+ <path d="M52 60h8v8h-8z" fill="#ffe098"/>
+ <path d="M17 65h19v4H17zm57 0h19v4H74zM8 68h10v3H8zm85 0h10v3H93z" fill="#639169"/>
+ <path d="M46 68h20v3H46zm-4 3h28v3H42z" fill="#c0a086"/>
+ <path d="M12 59h5v4h-5zm-2 4h9v3h-9zm87-5h5v4h-5zm-2 4h9v3h-9z" fill="#c58472"/>
+ </svg>}
 function Duck({adult=false}){return <svg className={adult?'journey-adult':undefined} viewBox="0 0 40 34" aria-hidden="true" shapeRendering="crispEdges"><path d="M4 18h7v-4h15v-4h11v21H8V25H4Z" fill={adult?'#f2b74a':'#f8cf62'}/><path d="M24 2h12v4h3v13H23V6h1Z" fill="#ffe58a"/><path d="M36 11h4v6h-4Z" fill="#d78336"/><path d="M32 7h3v3h-3Z" fill="#273a48"/><path d="M12 19h15v7H12Z" fill="#e9ad45"/><path className="duck-feet" d="M13 31h7v3h-7Zm12 0h7v3h-7Z" fill="#c47a35"/></svg>}
 export default function DuckJourney({page,list,onHappy,onDismiss}){
- const [phase,setPhase]=useState('idle'),[moving,setMoving]=useState(false),[pos,setPos]=useState(null),[umbrella,setUmbrella]=useState(null),[finish,setFinish]=useState(null);
- const game=useRef({points:[],index:1,duck:null,umbrella:null,phase:'idle',drag:null,moving:false}),button=useRef(null),happy=useRef(onHappy);happy.current=onHappy;
+ const [phase,setPhase]=useState('idle'),[moving,setMoving]=useState(false),[pos,setPos]=useState(null),[umbrella,setUmbrella]=useState(null),[finish,setFinish]=useState(null),[downhill,setDownhill]=useState(false);
+ const game=useRef({points:[],index:1,duck:null,umbrella:null,phase:'idle',drag:null,moving:false,downhill:false}),button=useRef(null),happy=useRef(onHappy);happy.current=onHappy;
  const changePhase=p=>{game.current.phase=p;setPhase(p);};
  const place=(x,y)=>{const g=game.current;g.umbrella={x,y};setUmbrella(g.umbrella);};
  const start=()=>{if(game.current.phase==='idle')changePhase('walking');};
@@ -30,7 +44,8 @@ export default function DuckJourney({page,list,onHappy,onDismiss}){
    const dt=Math.min(.05,(now-(last||now))/1000);last=now;const g=game.current;
    if(g.phase==='walking'&&g.duck&&g.umbrella){
     if(g.drag){const y=g.drag.clientY;let delta=y>window.innerHeight-80?8:y<70?-8:0;if(delta){window.scrollBy(0,delta);const b=page.current.getBoundingClientRect();place(g.drag.clientX-b.left-g.drag.dx,g.drag.clientY-b.top-g.drag.dy);}}
-    const target=g.points[g.index],covered=dist(g.duck,{x:g.umbrella.x,y:g.umbrella.y+36})<cover;
+    const target=g.points[g.index],straightDown=isStraightDown(g.duck,target),covered=isDuckCovered(g.duck,g.umbrella,target);
+    if(g.downhill!==straightDown){g.downhill=straightDown;setDownhill(straightDown);}
     if(covered&&target){const d=dist(g.duck,target),step=Math.min(speed*dt,d);if(d>0){g.duck={x:g.duck.x+(target.x-g.duck.x)*step/d,y:g.duck.y+(target.y-g.duck.y)*step/d};setPos(g.duck);}if(d<=step+.01){if(g.index===g.points.length-1){g.drag=null;changePhase('thanks');happy.current?.();}else g.index++;}}
     if(g.moving!==covered){g.moving=covered;setMoving(covered);}
    }
@@ -41,9 +56,15 @@ export default function DuckJourney({page,list,onHappy,onDismiss}){
  if(!pos||!umbrella||!finish)return null;
  return <div className={'duck-journey '+(phase==='thanks'?'journey-happy':'')} aria-label="Duckling adventure">
   {phase!=='thanks'&&<div className="journey-rain" aria-hidden="true"/>}
-  <div className="journey-family" style={at(finish)} role="img" aria-label="Duckling family waiting at their pixel house"><PixelHouse/><Duck adult/><Duck/><Duck adult/></div>
+  <div className="journey-family" style={at(finish)} role="img" aria-label="Duckling family waiting in a home between two trees"><PixelHouse/><Duck adult/><Duck/><Duck adult/></div>
   <div className={'journey-duck'+(moving&&phase==='walking'?' duck-walking':'')} style={at(pos)} aria-hidden="true"><Duck/>{phase==='thanks'&&<span className="journey-thanks">Thank you! ♡</span>}</div>
   {phase!=='thanks'&&<button ref={button} type="button" className="journey-umbrella" aria-label="Drag umbrella or use arrow keys to keep the duckling dry" style={at(umbrella)} onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onKeyDown={key} onClick={e=>{if(e.detail===0)start();}}><svg viewBox="0 0 88 76" aria-hidden="true" shapeRendering="crispEdges"><path d="M2 34h7V25h10V15h15V8h20v7h15v10h10v9h7v7H2Z" fill="#2f78ce"/><path d="M19 25h14V15h20v10h16v9H19Z" fill="#79b8fa"/><path d="M42 41h4v28h12v-9h5v13H42Z" fill="#3e6690"/></svg></button>}
-  <div className="journey-hud"><p role="status">{phase==='thanks'?'The duckling made it back to its family!':phase==='idle'?'Drag the umbrella to guide the duckling to its family.':moving?'Keep the umbrella over the duckling.':'The duckling is waiting for cover.'}</p><button type="button" onClick={onDismiss} aria-label="Close duckling adventure">×</button></div>
+  <aside className={'journey-hud'+(phase==='thanks'?' journey-hud-happy':'')} aria-label="Duckling adventure instructions">
+   <span className="journey-hud-badge" aria-hidden="true"><Duck/></span>
+   <div className="journey-hud-copy"><strong>{phase==='thanks'?'Home again!':'Duckling adventure'}</strong>
+    <p role="status">{phase==='thanks'?'The duckling made it back to its family!':phase==='idle'?'Drag the umbrella, or use the arrow keys to guide him.':downhill?'Going down? Keep the umbrella above him.':moving?'Keep the umbrella close when he turns.':'The duckling is waiting for cover.'}</p>
+   </div>
+   <button type="button" onClick={onDismiss} aria-label="Close duckling adventure">×</button>
+  </aside>
  </div>;
 }
