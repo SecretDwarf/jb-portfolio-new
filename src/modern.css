@@ -154,9 +154,7 @@
 .receipt-paper{background:#f4e3be;color:#584124;border:1px solid #b79a60;border-radius:2px 6px 6px 2px;padding:24px 38px 24px 22px;box-shadow:0 4px 16px #47371930,inset 0 0 22px #a7783438;transform-origin:left center;animation:unroll-paper .65s ease-out}
 .receipt-paper strong{font-family:Georgia,serif;font-style:italic;font-size:28px}
 .modern-shell .receipt-paper p{color:#584124;margin:8px 0 0;font-family:Georgia,serif}
-.receipt-quill{position:absolute;right:3px;top:-4px;font-size:40px;z-index:1;transform:rotate(-20deg);animation:write-quill .9s ease-out}
 @keyframes unroll-paper{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes write-quill{from{transform:translateX(-85px) rotate(-24deg);opacity:.3}to{transform:translateX(0) rotate(-20deg);opacity:1}}
 .terminal-receipt{background:#07121d;color:#b9e8d5;padding:15px;width:100%;border:1px solid #315277;border-radius:3px}
 .modern-shell .terminal-receipt p,.terminal-receipt span{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#bae8d8;margin:4px 0}
 .terminal-receipt .terminal-ok{color:#7ce6a8}.terminal-prompt i{display:inline-block;background:#7ce6a8;width:8px;height:13px;animation:terminal-blink 1s steps(2) infinite}
@@ -182,7 +180,7 @@
  .style-arcade .modern-nav nav{gap:17px}
  .style-arcade .modern-nav nav a{font-size:9px}
 }
-@media(prefers-reduced-motion:reduce){.modern-shell .resume-fly{animation:none;top:50%;left:50%}.receipt-paper,.receipt-quill,.terminal-prompt i{animation:none}}
+@media(prefers-reduced-motion:reduce){.modern-shell .resume-fly{animation:none;top:50%;left:50%}.receipt-paper,.terminal-prompt i{animation:none}}
 
 /* Optional weather: the page is still until the umbrella control is activated. */
 .style-arcade .arcade-rain{opacity:.48}
@@ -477,11 +475,6 @@
 /* Handwritten receipt: feather nib crosses the parchment, then rests in ink. */
 .receipt-accessible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .receipt-paper .quill-scene{display:block;width:100%;height:auto;max-width:430px;overflow:visible}
-.quill-scene .quill-ink-reveal{transform-origin:0 0;animation:ink-written 3.8s ease both}
-.quill-scene .quill-pen{transform:translate(306px,60px);animation:quill-write-and-rest 3.8s ease-in-out both}
-@keyframes ink-written{0%,12%{transform:scaleX(0)}65%,100%{transform:scaleX(1)}}
-@keyframes quill-write-and-rest{0%,12%{transform:translate(12px,65px) rotate(-5deg)}25%{transform:translate(55px,68px) rotate(3deg)}40%{transform:translate(110px,67px) rotate(-3deg)}52%{transform:translate(165px,68px) rotate(2deg)}65%{transform:translate(218px,66px) rotate(0deg)}76%{transform:translate(263px,16px) rotate(-18deg)}100%{transform:translate(306px,60px) rotate(0deg)}}
-@media(prefers-reduced-motion:reduce){.quill-scene .quill-ink-reveal,.quill-scene .quill-pen{animation:none}}
 /* Page-wide duckling journey through real project-card aisles. */
 .modern-shell .journey-active{position:relative;isolation:isolate;padding-bottom:125px}
 .modern-shell .journey-active .modern-projects{row-gap:44px}
