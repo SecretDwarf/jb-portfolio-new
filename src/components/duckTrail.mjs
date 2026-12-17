@@ -58,5 +58,6 @@ export function phoneCanopyX(x,width){
 }
 export function phoneFollowDelta(duckScreenY,viewHeight,dt){
  // Scroll only when the duck approaches the lower half, never backwards.
- return Math.max(0,Math.min(duckScreenY-viewHeight*.53,290*dt));
+ const drift=Math.max(0,duckScreenY-viewHeight*.54);
+ return Math.min(drift*(1-Math.exp(-4.4*dt)),155*dt);
 }

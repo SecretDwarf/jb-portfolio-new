@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {flushSync} from 'react-dom';
 import {isDuckCovered,isStraightDown,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta} from './duckTrail.mjs';
 import FallingPixels from './FallingPixels';
 
@@ -46,10 +47,12 @@ export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
  const release=e=>{if(game.current.drag?.id===e.pointerId)game.current.drag=null;};
  const key=e=>{const directions={ArrowLeft:[-28,0],ArrowRight:[28,0],ArrowUp:[0,-28],ArrowDown:[0,28]};if(e.key==='Enter'||e.key===' '){e.preventDefault();start();}else if(directions[e.key]){e.preventDefault();start();const [x,y]=directions[e.key],u=game.current.umbrella;game.current.guided=false;place(u.x+x,u.y+y);button.current?.scrollIntoView({block:'nearest',inline:'nearest'});}};
  useEffect(()=>{
-  let frame=0,last=0,dropTimer;
+  let frame=0,last=0,dropTimer,pageTop=0,scrollCarry=0;
+  const calm=window.matchMedia('(prefers-reduced-motion: reduce)');
   const measure=()=>{
    const base=page.current.getBoundingClientRect(),points=trail(page.current,list.current),g=game.current;
    if(!points.length)return;
+   pageTop=base.top+window.scrollY;
    const initial=!g.duck;
    setLaneWidth(Math.round(base.width));g.points=points;g.index=Math.min(g.index,points.length-1);
    if(initial){
@@ -76,13 +79,17 @@ export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
      const dx=target.x-g.duck.x,d=dist(g.duck,target),step=Math.min((g.guided?110:speed)*dt,d);
      if(Math.abs(dx)>.8&&g.facingLeft!==(dx<0)){g.facingLeft=dx<0;setFacingLeft(g.facingLeft);}
      if(d>0){
-      g.duck={x:g.duck.x+dx*step/d,y:g.duck.y+(target.y-g.duck.y)*step/d};setPos(g.duck);
+      g.duck={x:g.duck.x+dx*step/d,y:g.duck.y+(target.y-g.duck.y)*step/d};
       if(g.guided){
-       place(g.umbrella.x,g.duck.y-phoneCanopyHeight);
-       const duckY=page.current.getBoundingClientRect().top+g.duck.y,viewHeight=window.visualViewport?.height??window.innerHeight;
-       const scroll=phoneFollowDelta(duckY,viewHeight,dt);
-       if(scroll>=1)window.scrollBy({top:scroll,left:0,behavior:'instant'});
-      }
+       const updateSprites=()=>{setPos(g.duck);place(g.umbrella.x,g.duck.y-phoneCanopyHeight);};
+       const duckY=pageTop+g.duck.y-window.scrollY;
+       const follow=calm.matches?0:phoneFollowDelta(duckY,document.documentElement.clientHeight,dt);
+       // Keep subpixel travel, and paint the sprites in the same frame as scrolling.
+       scrollCarry=follow>0?scrollCarry+follow:0;
+       const scroll=Math.floor(scrollCarry);scrollCarry-=scroll;
+       if(scroll>0){flushSync(updateSprites);window.scrollBy({top:scroll,left:0,behavior:'instant'});}
+       else updateSprites();
+      }else setPos(g.duck);
      }
      if(d<=step+.01){
       if(g.index===g.points.length-1){g.drag=null;changePhase('thanks');happy.current?.();}
@@ -104,7 +111,7 @@ export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
   <aside className={'journey-hud'+(phase==='thanks'?' journey-hud-happy':'')} aria-label="Duckling adventure instructions">
    <span className="journey-hud-badge" aria-hidden="true"><Duck/></span>
    <div className="journey-hud-copy"><strong>{phase==='thanks'?'Home again!':'Duckling adventure'}</strong>
-    <p role="status">{phase==='thanks'?'The duckling made it back to its family!':laneWidth>0&&laneWidth<=700?(phase==='idle'?'Slide the umbrella over the duckling.':'Keep the umbrella over him as he turns.'):phase==='idle'?'Drag the umbrella, or use the arrow keys to guide him.':downhill?'Going down? Keep the umbrella above him.':moving?'Keep the umbrella close when he turns.':'The duckling is waiting for cover.'}</p>
+    <p role="status">{phase==='thanks'?'The duckling made it back to its family! Sunny forest unlocked.':laneWidth>0&&laneWidth<=700?(phase==='idle'?'Slide the umbrella over the duckling.':'Keep the umbrella over him as he turns.'):phase==='idle'?'Drag the umbrella, or use the arrow keys to guide him.':downhill?'Going down? Keep the umbrella above him.':moving?'Keep the umbrella close when he turns.':'The duckling is waiting for cover.'}</p>
    </div>
    <button type="button" onClick={onDismiss} aria-label="Close duckling adventure">×</button>
    {phase!=='thanks'&&laneWidth>40&&<label className="journey-phone-steering">

@@ -57,6 +57,8 @@ test('phone steering reaches both aisles at common mobile widths',()=>{
 test('phone camera starts after the duck reaches the lower half and never jumps backward',()=>{
  assert.equal(phoneFollowDelta(350,720,.016),0);
  assert.ok(phoneFollowDelta(382,720,.016)<1);
- assert.ok(phoneFollowDelta(740,720,.016)>4);
- assert.ok(phoneFollowDelta(740,720,.016)<5);
+ assert.ok(phoneFollowDelta(740,720,.016)>2);
+ assert.ok(phoneFollowDelta(740,720,.016)<2.5);
+ assert.ok(phoneFollowDelta(391,720,.016)>0);
+ assert.ok(phoneFollowDelta(414,720,.016)<phoneFollowDelta(740,720,.016));
 });

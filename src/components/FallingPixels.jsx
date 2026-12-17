@@ -18,7 +18,7 @@ export default function FallingPixels({dark=false,ambientOnly=false,getWeather})
   const resize=()=>{
    const bounds=canvas.parentElement.getBoundingClientRect();
    width=bounds.width;height=bounds.height;
-   const dpr=Math.min(window.devicePixelRatio||1,2);
+   const dpr=Math.min(window.devicePixelRatio||1,ambientOnly&&width<=700?1:2);
    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
    canvas.style.width=width+'px';canvas.style.height=height+'px';context.setTransform(dpr,0,0,dpr,0,0);
    px=width/2;py=height/4;particles.length=0;fingers.clear();

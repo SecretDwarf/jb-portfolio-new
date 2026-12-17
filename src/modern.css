@@ -661,3 +661,24 @@
  .modern-shell .modern-home .modern-hero .home-resume-actions>a{min-height:46px;font-size:.84rem}
  .modern-shell.style-arcade .modern-home .modern-hero .home-resume-actions>a{font-size:.72rem}
 }
+
+/* An unlocked pixel valley frames the Arcade homepage without moving its cards. */
+.arcade-forest{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+ --forest-sun:#ffd870;--forest-far:#8ed3b0;--forest-near:#68b696;--forest-evergreen:#1a7158;--forest-trunk:#5f6741;--forest-leaf:#65aa73;--forest-ground:#2c8660;
+ background:linear-gradient(180deg,#c6eaf5 1%,#e0f5ee 46%,#ffedb6 100%);
+}
+.modern-dark .arcade-forest{
+ --forest-sun:#e8bb6c;--forest-far:#2f695f;--forest-near:#256557;--forest-evergreen:#164b42;--forest-trunk:#655548;--forest-leaf:#438e69;--forest-ground:#16473d;
+ background:linear-gradient(180deg,#1c394e,#254b60 55%,#4b5b52);
+}
+.arcade-forest-reveal{animation:forest-arrival 1.35s ease-out both}
+@keyframes forest-arrival{from{opacity:0}to{opacity:1}}
+.arcade-forest-silhouette{position:absolute;left:0;bottom:0;width:100%;height:min(58vh,520px);opacity:.83}
+.arcade-forest-sun{position:absolute;right:clamp(24px,12vw,220px);top:clamp(87px,14vh,160px);width:clamp(46px,8vw,110px);filter:drop-shadow(0 0 24px #ffd98585)}
+.arcade-forest-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 82% 21%,#ffe4868c,transparent 43%)}
+.modern-dark .arcade-forest-glow{opacity:.55}
+.arcade-forest-glow i{position:absolute;right:16%;top:14%;width:8vw;height:64vh;background:linear-gradient(#ffeb9c70,transparent);transform-origin:50% 0;transform:rotate(28deg);clip-path:polygon(47% 0,52% 0,100% 100%,0 100%)}
+.arcade-forest-glow i:nth-child(2){transform:rotate(57deg)}
+.arcade-forest-glow i:nth-child(3){transform:rotate(8deg)}
+@media(max-width:700px){.arcade-forest-silhouette{height:42vh}.arcade-forest-glow i{right:11%}}
+@media(prefers-reduced-motion:reduce){.arcade-forest-reveal{animation:none}}
