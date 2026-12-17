@@ -49,14 +49,27 @@ function CheckerOutline(){
  const cycle=step%(tiles.length*2);
  return <div ref={outline} className="checker-outline" aria-hidden="true" style={{gridTemplateColumns:'repeat('+cols+',1fr)',gridTemplateRows:'repeat('+rows+',1fr)'}}>{tiles.map(([x,y],i)=><span key={x+','+y} className={Boolean((x+y)%2)!==(cycle>=tiles.length?i>=cycle-tiles.length:i<cycle)?'checker-dark':''} style={{gridColumn:x+1,gridRow:y+1}}/>)}</div>;
 }
-function Home({mode,launch}){
+const profileKeywords=['web-developer','game-developer','software-design','ui-design','ai-automation','collaborator'];
+function PreviewIcon({variant}){
+ if(variant==='arcade')return <ControllerIcon/>;
+ return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/>{variant==='minimal'?<path d="M12 4v16M3 12h18"/>:<path d="M3 9h18M9 9v11m3-7 2 2-2 2m4 0h3"/>}</svg>;
+}
+const sitePreviews=[
+ {mode:'minimal',name:'Minimalist',desc:'Editorial typography and a responsive checkerboard.'},
+ {mode:'arcade',name:'Arcade',desc:'Pixel art, interactive games and playful animations.'},
+ {mode:'studio',name:'Studio',desc:'A code-editor workspace with animated details.'}
+];
+function SitePreview({mode,onMode}){
+ return <section className="modern-feature site-preview">{mode==="minimal"&&<CheckerOutline/>}<p className="modern-kicker">Interactive portfolio</p><h2>Explore the site</h2><p>Three designs, the same work. Try each to see how I approach different interfaces.</p><div className="site-preview-options" role="group" aria-label="Preview a site design">{sitePreviews.map(option=><button key={option.mode} type="button" aria-pressed={mode===option.mode} className="site-preview-option" onClick={()=>onMode(option.mode)}><PreviewIcon variant={option.mode}/><span><strong>{option.name}</strong><small>{option.desc}</small></span><span className="site-preview-arrow" aria-hidden="true">{mode===option.mode?'✓':'↗'}</span></button>)}</div></section>;
+}
+function Home({mode,launch,onMode}){
  const [rainOpen,setRainOpen]=useState(false),[raining,setRaining]=useState(false),[rainRound,setRainRound]=useState(0);
  useEffect(()=>{if(mode!=='arcade'){setRainOpen(false);setRaining(false);}},[mode]);
  const toggleRain=()=>{
   if(raining){setRaining(false);setRainOpen(false);}
   else{setRainRound(r=>r+1);setRainOpen(true);setRaining(true);}
  };
- return <main className="modern-main modern-home">{mode==="minimal"&&<CheckerOutline/>}{mode==='arcade'&&raining&&<div className="arcade-rain"><Suspense fallback={null}><FallingPixels/></Suspense></div>}<section className="modern-hero"><p className="modern-kicker">Software engineer · Idaho, USA</p>{mode==='studio'&&<div className="studio-code-line" aria-hidden="true"><span>export default</span> <b>function</b> Profile() <i>{'{'}</i></div>}<h1>Jacob<br/>Briggs<span className="modern-dot">.</span></h1>{mode==='arcade'&&<TypeAnimation className="arcade-type" sequence={['Web Developer',1600,'Game Developer',1600,'Software Design',1600,'Collaborator',1600]} repeat={Infinity}/>}<p className="modern-intro">I build practical software for people, from web applications and automation to interactive experiences.</p><div className="modern-actions"><Link className="modern-primary" to="/portfolio">View my work <span aria-hidden="true">↗</span></Link><a className="modern-secondary" href={resume} target="_blank" rel="noreferrer">Open {mode==="minimal"?"résumé":"resume"} ↗</a><a className="modern-secondary" href={resume} download="Jacob_Briggs_Resume.pdf">Download {mode==="minimal"?"résumé":"resume"} ↓</a></div>{mode==='arcade'&&<button type="button" className={'rain-trigger'+(raining?' rain-on':rainOpen?' rain-complete':'')} aria-label={raining?'Stop rain':'Start rain and help the duckling'} aria-pressed={raining} title={raining?'Stop rain':'Help the duckling'} onClick={toggleRain}><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square"><path d="M3 16h26C28 7 23 3 16 3S4 7 3 16Z" fill="currentColor"/><path d="M16 16v10c0 5 8 5 8 0"/><path d="M16 1v2"/></svg><span>{raining?'Stop rain':'Start rain'}</span></button>}</section>{mode==='arcade'&&rainOpen&&<DuckRain key={rainRound} onStart={()=>setRaining(true)} onHappy={()=>setRaining(false)} onDismiss={()=>{setRaining(false);setRainOpen(false);}}/>}<aside className="modern-aside"><dl><div><dt>Degree</dt><dd>B.S. Software Engineering <small>BYU–Idaho, 2024</small></dd></div><div><dt>Experience</dt><dd>90 students mentored <small>Web development & programming</small></dd></div></dl></aside><section className="modern-about"><h2>About</h2><p>I'm a software engineering graduate with experience mentoring students, developing web applications, and building real-world projects. I enjoy thoughtful interfaces, reliable systems, and making technology useful. My two years of Spanish-speaking volunteer service strengthened my ability to communicate across cultures.</p></section><section className="modern-feature">{mode==="arcade"?<><p className="modern-kicker">Game development</p><h2>Sneeke</h2><p>Award-winning maze arcade game from HackUSU 2023, adapted for the web.</p><button type="button" className="modern-secondary" onClick={()=>launch(false)}>Play Sneeke ↗</button></>:<><p className="modern-kicker">Portfolio</p><h2>Selected work</h2><p>Explore my projects in web development, automation, research and game design.</p><Link to="/portfolio" className="modern-secondary">View projects ↗</Link></>}</section></main>;}
+ return <main className="modern-main modern-home">{mode==='arcade'&&raining&&<div className="arcade-rain"><Suspense fallback={null}><FallingPixels/></Suspense></div>}<section className="modern-hero"><p className="modern-kicker">Software engineer · Idaho, USA</p>{mode==='studio'&&<div className="studio-code-line" aria-hidden="true"><span>export default</span> <b>function</b> Profile() <i>{'{'}</i></div>}<h1>Jacob<br/>Briggs<span className="modern-dot">.</span></h1>{mode==='arcade'&&<TypeAnimation className="arcade-type" sequence={['Web Developer',1600,'Game Developer',1600,'Software Design',1600,'Collaborator',1600]} repeat={Infinity}/>}<p className="modern-intro">I build practical software for people, from web applications and automation to interactive experiences.</p><div className="modern-actions home-resume-actions"><a className="modern-secondary" href={resume} target="_blank" rel="noreferrer">Open {mode==="minimal"?"résumé":"resume"} ↗</a><a className="modern-secondary" href={resume} download="Jacob_Briggs_Resume.pdf">Download {mode==="minimal"?"résumé":"resume"} ↓</a></div>{mode==='arcade'&&<button type="button" className={'rain-trigger'+(raining?' rain-on':rainOpen?' rain-complete':'')} aria-label={raining?'Stop rain':'Start rain and help the duckling'} aria-pressed={raining} title={raining?'Stop rain':'Help the duckling'} onClick={toggleRain}><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square"><path d="M3 16h26C28 7 23 3 16 3S4 7 3 16Z" fill="currentColor"/><path d="M16 16v10c0 5 8 5 8 0"/><path d="M16 1v2"/></svg><span>{raining?'Stop rain':'Start rain'}</span></button>}</section>{mode==='arcade'&&rainOpen&&<DuckRain key={rainRound} onStart={()=>setRaining(true)} onHappy={()=>setRaining(false)} onDismiss={()=>{setRaining(false);setRainOpen(false);}}/>}<aside className="modern-aside selected-work"><p className="modern-kicker">Portfolio</p><h2>Selected work</h2><p>Explore projects in web development, automation, research and game design.</p><ul><li><strong>Código Sión</strong><span>Digital research platform</span></li><li><strong>Sneeke</strong><span>HackUSU award-winning maze game</span></li><li><strong>Computing Society</strong><span>Web application</span></li></ul><Link className="modern-primary" to="/portfolio">View projects ↗</Link></aside><section className="modern-about"><h2>About</h2><p>I earned my B.S. in Software Engineering at BYU–Idaho in 2024 and mentored approximately 90 students in web development and programming. I enjoy thoughtful interfaces, reliable systems, and making technology useful. My two years of Spanish-speaking volunteer service strengthened my ability to communicate across cultures.</p></section><SitePreview mode={mode} onMode={onMode}/></main>;}
 function Projects({launch,mode}){
  const list=React.useRef(null);
  useEffect(()=>{
@@ -85,6 +98,18 @@ const studioFiles=[
  {path:'/resume',file:'resume.md',kind:'MD',label:'Resume'},
  {path:'/contact',file:'contact.tsx',kind:'TSX',label:'Contact'}
 ];
+function StudioProfilePath(){
+ const [stage,setStage]=useState(0),[keyword,setKeyword]=useState(0);
+ useEffect(()=>{
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(motion.matches){setStage(2);return;}
+  const about=setTimeout(()=>setStage(1),2200);
+  let interval;
+  const keywords=setTimeout(()=>{setStage(2);interval=setInterval(()=>setKeyword(k=>(k+1)%profileKeywords.length),2800);},3500);
+  return()=>{clearTimeout(about);clearTimeout(keywords);clearInterval(interval);};
+ },[]);
+ return <><span>portfolio</span><span aria-hidden="true">/</span><span>profile.tsx</span>{stage>=1&&<><span aria-hidden="true">/</span><span className="studio-path-about">about</span></>}{stage>=2&&<><span aria-hidden="true">/</span><span className="studio-path-keyword" key={keyword} aria-hidden="true">{profileKeywords[keyword]}</span></>}</>;
+}
 function StudioWorkspace({children,dark}){
  const {pathname}=useLocation();
  const active=studioFiles.find(f=>f.path===pathname);
@@ -96,7 +121,7 @@ function StudioWorkspace({children,dark}){
   </aside>
   <section className="studio-editor" aria-label="Portfolio editor">
    <div className="studio-editor-bar"><nav aria-label="Editor tabs">{studioFiles.map(f=><NavLink end key={f.path} to={f.path}><span className={'file-type '+f.kind.toLowerCase()} aria-hidden="true">{f.kind}</span>{f.file}</NavLink>)}</nav></div>
-   <div className="studio-breadcrumb"><span>portfolio</span><span aria-hidden="true">/</span><span>{active?.file||'not-found'}</span><span className="studio-cursor" aria-hidden="true"/></div>
+   <div className="studio-breadcrumb">{pathname==="/"?<StudioProfilePath/>:<><span>portfolio</span><span aria-hidden="true">/</span><span>{active?.file||'not-found'}</span></>}<span className="studio-cursor" aria-hidden="true"/></div>
    <div className="studio-editor-content" key={pathname}>{children}</div>
    <div className="studio-status"><span><i aria-hidden="true"/> {active?.label||'Page'} open</span><span>{dark?'Night':'Day'} theme</span><a href={github} target="_blank" rel="noreferrer">GitHub ↗</a></div>
   </section>
@@ -104,7 +129,7 @@ function StudioWorkspace({children,dark}){
 }
 export default function Modern({dark,mode,onTheme,onMode}) {
  const [playing,setPlaying]=useState(null);const logoClicks=React.useRef({count:0,time:0});const secret=e=>{if(mode==='arcade')return;const now=Date.now();const n=logoClicks.current;logoClicks.current={count:now-n.time<1100?n.count+1:1,time:now};if(logoClicks.current.count>=3){e.preventDefault();logoClicks.current.count=0;setPlaying({thanks:false});}};const launch=(thanks=false)=>setPlaying({thanks:thanks===true});const {pathname}=useLocation();useEffect(()=>setPlaying(null),[pathname]);
- const page=<Routes><Route path="/" element={<Home mode={mode} launch={launch}/>}/><Route path="/portfolio" element={<Projects launch={launch} mode={mode}/>}/><Route path="/resume" element={<Resume mode={mode}/>}/><Route path="/contact" element={<Contact launch={launch} mode={mode}/>}/><Route path="*" element={<main className="modern-main modern-page"><h1>Page not found.</h1><Link to="/">Back home</Link></main>}/></Routes>;
+ const page=<Routes><Route path="/" element={<Home mode={mode} launch={launch} onMode={onMode}/>}/><Route path="/portfolio" element={<Projects launch={launch} mode={mode}/>}/><Route path="/resume" element={<Resume mode={mode}/>}/><Route path="/contact" element={<Contact launch={launch} mode={mode}/>}/><Route path="*" element={<main className="modern-main modern-page"><h1>Page not found.</h1><Link to="/">Back home</Link></main>}/></Routes>;
  return <div className={'modern-shell style-'+mode+(dark?' modern-dark':'')}>
   <header className="modern-nav"><Link to="/" className="modern-brand" onClick={secret} aria-label="Jacob Briggs home"><img className="jb-logo" src={logo} alt=""/></Link><nav aria-label="Main navigation"><NavLink to="/portfolio">Projects</NavLink><NavLink to="/resume">{mode==="minimal"?"Résumé":"Resume"}</NavLink><NavLink to="/contact">Contact</NavLink></nav><div className="modern-toggles"><button className="theme-switch" type="button" role="switch" aria-label="Night mode" aria-checked={dark} title={dark?"Switch to day mode":"Switch to night mode"} onClick={onTheme}><span className="theme-switch-day"><SunMoon dark={true}/></span><span className="theme-switch-night"><SunMoon dark={false}/></span><span className="theme-switch-thumb" aria-hidden="true"/></button><button type="button" aria-label="Basic theme" aria-pressed={mode==="minimal"} title="Return to the basic design" onClick={()=>onMode("minimal")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg></button><button aria-label="Arcade theme" aria-pressed={mode==='arcade'} title={mode==='arcade'?'Return to minimalist theme':'Arcade theme'} onClick={()=>onMode(mode==='arcade'?'minimal':'arcade')}><ControllerIcon/></button><button aria-label="Studio theme" aria-pressed={mode==='studio'} title={mode==='studio'?'Return to minimalist theme':'Studio theme'} onClick={()=>onMode(mode==='studio'?'minimal':'studio')}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M10 9v11"/></svg></button></div></header>
   {mode==='studio'?<StudioWorkspace dark={dark}>{page}</StudioWorkspace>:page}
@@ -112,5 +137,6 @@ export default function Modern({dark,mode,onTheme,onMode}) {
   {playing&&<Suspense fallback={<div role="status">Loading Sneeke…</div>}><Sneeke arcade={mode==='arcade'} thanks={playing.thanks} onClose={()=>setPlaying(null)}/></Suspense>}
  </div>;
 }
+
 
 
