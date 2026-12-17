@@ -1,6 +1,8 @@
-import React from 'react';
+import React,{useEffect,useRef} from 'react';
+import {forestDepthOffsets} from './forestParallax.mjs';
 
-const pines=[[10,111,3.2],[50,144,2.1],[90,122,2.45],[128,153,1.4],[182,169,1.2],[218,160,1.25],[257,144,1.75],[296,164,1.55],[325,119,2.55],[362,110,3.3]];
+const pines=[[10,135,3.2],[50,168,2.1],[90,146,2.45],[128,177,1.4],[182,193,1.2],[218,184,1.25],[257,168,1.75],[296,188,1.55],[325,143,2.55],[362,134,3.3]];
+const stars=[[12,21,3],[34,38,1.5],[52,14,2.5],[82,44,2],[106,21,3],[128,34,1.5],[140,57,2],[159,17,2],[185,32,3],[213,42,1.5],[231,13,2],[256,34,1.5],[271,53,3],[297,9,1.5],[322,31,3],[349,20,2],[335,67,1.5]];
 function Pine({x,y,size}){
  return <g transform={`translate(${x} ${y}) scale(${size})`}>
   <path fill="var(--forest-trunk)" d="M-2-5h4v16h-4z"/>
@@ -16,19 +18,56 @@ function FlyingDuck({x,y,scale}){
   <path className="arcade-flock-wing" d="M7 11V8H5V6H3V3h5v2h3v2h5v4h-3v2h-4v-2z" fill="var(--forest-wing)"/>
  </g>;
 }
-export default function ArcadeForest({celebrate,flight=0,raining=false}){
- return <div className={'arcade-forest'+(celebrate?' arcade-forest-reveal':'')+(raining?' arcade-forest-raining':'')} aria-hidden="true">
-  <div className="arcade-forest-glow"><i/><i/><i/></div>
-  <svg className="arcade-forest-sun" viewBox="0 0 64 64" shapeRendering="crispEdges">
-   <path fill="var(--forest-sun)" d="M26 12h12v4h8v5h5v8h4v6h-4v8h-5v5h-8v4H26v-4h-8v-5h-5v-8H9v-6h4v-8h5v-5h8z"/>
-   <path fill="var(--forest-sun)" d="M30 0h4v8h-4zm0 56h4v8h-4zM0 30h7v4H0zm57 0h7v4h-7zM8 8h5v5H8zm43 43h5v5h-5zM8 51h5v5H8zm43-43h5v5h-5z" opacity=".72"/>
+
+function ForestSky({dark}){
+ return <div className="arcade-forest-sky">
+  {dark?<><div className="arcade-night-haze"/>
+   <svg className="arcade-night-stars" viewBox="0 0 360 100" preserveAspectRatio="none" shapeRendering="crispEdges">{stars.map(([x,y,d],i)=>d>2?<path key={x} d={`M${x-d} ${y}h${d*2}v1h-${d*2}z M${x} ${y-d}h1v${d*2}h-1z`} fill="var(--forest-star)" opacity={i%3?.55:.9}/>:<rect key={x} x={x} y={y} width={d} height={d} fill="var(--forest-star)" opacity=".55"/>)}</svg>
+   <svg className="arcade-forest-moon" viewBox="0 0 64 64" shapeRendering="crispEdges">
+    <path fill="var(--forest-moon)" d="M30 6h13v3h-6v5h-6v8h-4v15h4v8h6v4h11v-3h7v6h-5v4h-8v4H25v-4h-8v-5h-5v-9H8V22h4v-8h6v-4h12z"/>
+    <path d="M11 23h5v7h-2v8h-3zm7 24h5v6h-5zm12 9h9v2h-9z" fill="#a8b6eb" opacity=".55"/>
+   </svg></>:<>
+   <div className="arcade-forest-glow"><i/><i/><i/></div>
+   <svg className="arcade-forest-sun" viewBox="0 0 64 64" shapeRendering="crispEdges">
+    <path fill="var(--forest-sun)" d="M26 12h12v4h8v5h5v8h4v6h-4v8h-5v5h-8v4H26v-4h-8v-5h-5v-8H9v-6h4v-8h5v-5h8z"/>
+    <path fill="var(--forest-sun)" d="M30 0h4v8h-4zm0 56h4v8h-4zM0 30h7v4H0zm57 0h7v4h-7zM8 8h5v5H8zm43 43h5v5h-5zM8 51h5v5H8zm43-43h5v5h-5z" opacity=".72"/>
+   </svg></>}
+ </div>;
+}
+export default function ArcadeForest({celebrate,flight=0,raining=false,dark=false}){
+ const root=useRef(null);
+ useEffect(()=>{
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let frame=0;
+  const paint=()=>{
+   frame=0;
+   const el=root.current;if(!el)return;
+   const offsets=forestDepthOffsets(window.scrollY,document.documentElement.clientHeight,motion.matches);
+   for(const [layer,y] of Object.entries(offsets))el.style.setProperty('--forest-depth-'+layer,y+'px');
+  };
+  const update=()=>{if(!frame)frame=requestAnimationFrame(paint);};
+  paint();
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',update);
+  motion.addEventListener('change',update);
+  return()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',update);window.removeEventListener('resize',update);motion.removeEventListener('change',update);};
+ },[]);
+ return <div ref={root} data-forest-scene={dark?'night':'day'} className={'arcade-forest'+(celebrate?' arcade-forest-reveal':'')+(raining?' arcade-forest-raining':'')} aria-hidden="true">
+  <ForestSky dark={dark}/>
+  <svg className="arcade-forest-ridge" viewBox="0 0 360 204" preserveAspectRatio="none" shapeRendering="crispEdges">
+   <path fill="var(--forest-far)" d="M0 130h14v-8h19v10h21v-9h21v12h24v12h26v9h27v-7h24v6h43v-7h30v-13h24v6h10v-17h25v7h15v-15h37v88H0z"/>
+  </svg>
+  <svg className="arcade-forest-woodland" viewBox="0 0 360 204" preserveAspectRatio="none" shapeRendering="crispEdges">
+   <path fill="var(--forest-near)" d="M0 151h32v6h50v10h49v10h72v-8h29v-8h43v-10h34v-10h37v-9h14v72H0z"/>
+   {pines.filter(([, ,size])=>size<2).map(([x,y,size])=><Pine key={x} x={x} y={y} size={size}/>)}
   </svg>
   <svg className="arcade-forest-silhouette" viewBox="0 0 360 204" preserveAspectRatio="none" shapeRendering="crispEdges">
-   <path fill="var(--forest-far)" d="M0 130h14v-8h19v10h21v-9h21v12h24v12h26v9h27v-7h24v6h43v-7h30v-13h24v6h10v-17h25v7h15v-15h37v88H0z"/>
-   <path fill="var(--forest-near)" d="M0 151h32v6h50v10h49v10h72v-8h29v-8h43v-10h34v-10h37v-9h14v72H0z"/>
-   {pines.map(([x,y,size])=><Pine key={x} x={x} y={y+24} size={size}/>)}
+   {pines.filter(([, ,size])=>size>=2).map(([x,y,size])=><Pine key={x} x={x} y={y} size={size}/>)}
    <path fill="var(--forest-ground)" d="M0 178h39v5h44v5h32v5h53v-2h34v-5h50v-8h41v-6h39v-5h28v37H0z"/>
    <path fill="var(--forest-leaf)" opacity=".8" d="M38 190h4v4h-4zm11-4h4v4h-4zm42 9h3v3h-3zm166-6h5v3h-5zm23 6h4v4h-4zm38-13h3v3h-3z"/>
+   {dark&&<g className="arcade-fireflies" fill="#e7e69d">
+    <rect x="33" y="172" width="2" height="2"/><rect x="51" y="159" width="2" height="2"/><rect x="65" y="173" width="1.5" height="1.5"/><rect x="282" y="167" width="2" height="2"/><rect x="299" y="154" width="1.5" height="1.5"/><rect x="322" y="165" width="2.5" height="2.5"/>
+   </g>}
   </svg>
   <svg key={flight} className={'arcade-flock'+(flight?' arcade-flock-sendoff':'')} viewBox="0 0 118 65" shapeRendering="crispEdges">
    <FlyingDuck x={76} y={4} scale={1.25}/>

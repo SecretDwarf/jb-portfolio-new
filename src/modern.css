@@ -723,3 +723,28 @@
  .journey-hud button{min-height:44px;min-width:44px}
  .journey-hud .journey-phone-steering{gap:10px}
 }
+
+/* One inertial depth stack. Foreground overlaps the viewport edge at every offset. */
+.arcade-forest-sky{position:absolute;inset:-10px 0 0;transform:translate3d(0,var(--forest-depth-sky,0),0);will-change:transform}
+.arcade-forest-ridge,.arcade-forest-woodland{position:absolute;left:0;width:100%;bottom:-118px;height:calc(min(63vh,560px) + 118px)}
+.arcade-forest-ridge{transform:translate3d(0,var(--forest-depth-ridge,0),0);will-change:transform}
+.arcade-forest-woodland{transform:translate3d(0,var(--forest-depth-woodland,0),0);will-change:transform}
+.arcade-forest .arcade-forest-silhouette{bottom:-118px;height:calc(min(58vh,520px) + 118px);transform:translate3d(0,var(--forest-depth-foreground,0),0);will-change:transform}
+.arcade-forest[data-forest-scene="night"]{
+ --forest-moon:#edf2ff;--forest-star:#d9e6ff;--forest-far:#36496a;--forest-near:#264661;--forest-evergreen:#173947;--forest-trunk:#33424b;--forest-leaf:#37675d;--forest-ground:#1b424a;
+ background:linear-gradient(180deg,#0a1734,#26395b 64%,#486374);
+}
+.arcade-night-stars{position:absolute;inset:7% 0 auto;width:100%;height:47%;pointer-events:none}
+.arcade-night-haze{position:absolute;inset:0;background:radial-gradient(ellipse at 84% 25%,#a7bcfc48,transparent 39%),radial-gradient(ellipse at 24% 72%,#9b84b525,transparent 41%)}
+.arcade-forest-moon{position:absolute;right:clamp(25px,12vw,220px);top:clamp(87px,14vh,160px);width:clamp(45px,8vw,102px);filter:drop-shadow(0 0 18px #becfff83)}
+.arcade-forest-moon,.arcade-night-stars,.arcade-night-haze{transition:opacity .75s ease}
+.arcade-forest-raining .arcade-forest-moon,.arcade-forest-raining .arcade-night-stars,.arcade-forest-raining .arcade-night-haze{opacity:.15}
+.arcade-fireflies{opacity:.65}
+@media(max-width:700px){
+ .arcade-forest-ridge,.arcade-forest-woodland{height:calc(48vh + 118px)}
+ .arcade-forest .arcade-forest-silhouette{height:calc(42vh + 118px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .arcade-forest-sky,.arcade-forest-ridge,.arcade-forest-woodland,.arcade-forest .arcade-forest-silhouette{transform:none;will-change:auto}
+ .arcade-forest-moon,.arcade-night-stars,.arcade-night-haze{transition:none}
+}
