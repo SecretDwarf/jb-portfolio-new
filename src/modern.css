@@ -205,3 +205,66 @@
 .style-studio .contact-links{border-color:#315277}
 .style-studio .contact-links a{color:#bce6ff;border-color:#315277;border-radius:3px}
 .style-studio .contact-links a:hover{background:#12243a;color:#e4f1ff;border-color:#8ed5ff}
+
+/* Retro hardware: selected arcade interactions sit inside physical CRT cabinets.
+   The screen overlays are visual only and never intercept touch or pointer input. */
+.contact-game-screen{width:100%;display:flex;flex-direction:column;align-items:flex-start}
+.style-arcade .modern-contact article.contact-game,
+.style-arcade .duck-crt-cabinet{
+ --cabinet:#bac1c7;--cabinet-edge:#687480;--bezel:#253749;--screen:#e1effc;--screen-text:#163752;
+ background:linear-gradient(150deg,#dde0de 0%,var(--cabinet) 55%,#a4afb7 100%);
+ border:2px solid var(--cabinet-edge);border-radius:18px;box-shadow:0 5px 0 #586471,0 12px 22px #18324b30,inset 0 2px 0 #ffffff92;
+ padding:14px;min-width:0
+}
+.style-arcade.modern-dark .modern-contact article.contact-game,
+.style-arcade.modern-dark .duck-crt-cabinet{
+ --cabinet:#292f3b;--cabinet-edge:#4f6178;--bezel:#101a28;--screen:#071a2b;--screen-text:#b9dcff;
+ background:linear-gradient(150deg,#3e4858 0%,var(--cabinet) 60%,#1a2431 100%);
+ box-shadow:0 5px 0 #101824,0 12px 22px #0008,inset 0 2px 0 #ffffff15
+}
+.style-arcade .modern-contact article.contact-game{align-self:start;gap:0}
+.style-arcade .contact-game-screen,
+.style-arcade .duck-field{
+ position:relative;isolation:isolate;overflow:hidden;background:var(--screen);color:var(--screen-text);
+ border:clamp(7px,1.2vw,13px) solid var(--bezel);border-radius:24px/18px;
+ box-shadow:inset 0 0 22px #081d3b22,0 1px 1px #ffffff30;
+}
+.style-arcade .contact-game-screen{padding:clamp(16px,2.5vw,25px);min-height:270px}
+.style-arcade .contact-game-screen h2,.style-arcade .contact-game-screen p{color:var(--screen-text)}
+.style-arcade .contact-game-screen::after,.style-arcade .duck-field::after,.sneeke-console .game-board::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,#10263b14 3px 4px);
+ box-shadow:inset 0 0 18px #0b17251a;border-radius:inherit
+}
+.style-arcade .contact-game .snake-launch{margin-bottom:7px;max-width:100%;white-space:normal}
+.crt-controls{height:36px;width:100%;display:flex;align-items:center;gap:12px;padding:10px 5px 0}
+.crt-led{width:7px;height:7px;background:#67cb88;border:1px solid #3c7251;box-shadow:0 0 4px #5ef88e;border-radius:50%}
+.crt-speaker{margin-left:auto;width:70px;height:16px;background:repeating-linear-gradient(90deg,#16243578 0 2px,transparent 2px 6px);border-radius:3px}
+.crt-dial{width:22px;height:22px;border-radius:50%;background:linear-gradient(145deg,#8d9baa,#283542);border:1px solid #263746;box-shadow:0 1px 2px #0005;position:relative}
+.crt-dial::after{content:"";position:absolute;top:3px;left:50%;width:2px;height:6px;background:#d3e0eb;transform:rotate(25deg);transform-origin:bottom}
+.style-arcade .duck-rain{max-width:900px;width:100%;justify-self:center}
+.style-arcade .duck-field{height:clamp(158px,21vw,215px)}
+.style-arcade .duck-rain p{margin-top:14px}
+.style-arcade .duck-speech{border-radius:8px;z-index:5}
+/* Sneeke is a playable handheld-style console only when entering via arcade mode. */
+.modern-shell .sneeke-dialog.sneeke-console{
+ background:linear-gradient(145deg,#d9dce0,#b1bac8);color:#27354b;border:2px solid #667588;border-radius:18px 18px 38px 18px;
+ box-shadow:inset 0 2px 0 #fff9,0 7px 0 #56677c,0 18px 40px #0008;
+ padding:clamp(12px,3vw,22px)
+}
+.modern-shell .sneeke-console h2,.modern-shell .sneeke-console p{color:#23364b}
+.modern-shell .sneeke-console .game-credit a{color:#174c83}
+.sneeke-console .game-screen{background:#23354b;padding:8px 12px 15px;border:1px solid #1a283b;border-radius:14px 14px 30px 14px;box-shadow:inset 0 0 5px #0007}
+.sneeke-console .game-stats{color:#cbdef4}
+.sneeke-console .game-board{border:4px solid #111a25;border-radius:8px}
+.modern-shell .sneeke-console button{background:#25415c;color:#e7f4ff;border:1px solid #14243d;box-shadow:0 2px 0 #101c2b;border-radius:7px}
+.modern-shell .sneeke-console button:active{transform:translateY(2px);box-shadow:none}
+.modern-shell .sneeke-console .game-overlay button{background:#9ad1ff;color:#172a42}
+.sneeke-console .game-controls{position:relative;padding-block:6px;min-height:115px}
+.sneeke-console .game-controls>button:last-child{border-radius:20px;background:#234b84}
+@media(max-width:700px){
+ .style-arcade .modern-contact article.contact-game,.style-arcade .duck-crt-cabinet{padding:9px;border-radius:13px}
+ .style-arcade .contact-game-screen{min-height:0}
+ .style-arcade .duck-field{height:158px}
+ .crt-controls{height:32px}
+}
