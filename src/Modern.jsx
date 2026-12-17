@@ -71,20 +71,24 @@ function Home({mode,launch,onMode}){
  useEffect(()=>{if(mode!=='arcade'){setJourney(false);setHappy(false);}},[mode]);
  return <main ref={page} className={"modern-main modern-home"+(mode==="arcade"&&journey?" journey-active":"")}><section className="modern-hero"><p className="modern-kicker">Software engineer · Idaho, USA</p>{mode==='studio'&&<div className="studio-code-line" aria-hidden="true"><span>export default</span> <b>function</b> Profile() <i>{'{'}</i></div>}<h1>Jacob<br/>Briggs<span className="modern-dot">.</span></h1>{mode==='arcade'&&<TypeAnimation className="arcade-type" sequence={['Web Developer',1600,'Game Developer',1600,'Software Design',1600,'Collaborator',1600]} repeat={Infinity}/>}<p className="modern-intro">I build practical software for people, from web applications and automation to interactive experiences.</p><div className="modern-actions home-resume-actions"><a className="modern-secondary" href={resume} target="_blank" rel="noreferrer">Open {mode==="minimal"?"résumé":"resume"} ↗</a><a className="modern-secondary" href={resume} download="Jacob_Briggs_Resume.pdf">Download {mode==="minimal"?"résumé":"resume"} ↓</a></div>{mode==='arcade'&&<button type="button" className={"rain-trigger"+(journey?" rain-on":"")} aria-pressed={journey} aria-label={happy?"Close duckling adventure":journey?"Stop rain":"Learn more: help the duckling"} onClick={()=>{setHappy(false);setJourney(v=>!v);}}><UmbrellaIcon/><span>{happy?"Close adventure":journey?"Stop rain":"Learn more"}</span></button>}</section><aside className="modern-aside selected-work"><p className="modern-kicker">Portfolio</p><h2>Selected work</h2><p>Explore projects in web development, automation, research and game design.</p><ul><li><strong>Código Sión</strong><span>Digital research platform</span></li><li><strong>Sneeke</strong><span>HackUSU award-winning maze game</span></li><li><strong>Computing Society</strong><span>Web application</span></li></ul><Link className="modern-primary" to="/portfolio">View projects ↗</Link></aside><section className="modern-about"><h2>About</h2><p>I earned my B.S. in Software Engineering at BYU–Idaho in 2024 and mentored approximately 90 students in web development and programming. I enjoy thoughtful interfaces, reliable systems, and making technology useful. My two years of Spanish-speaking volunteer service strengthened my ability to communicate across cultures.</p></section><SitePreview mode={mode} onMode={onMode}/>{mode==="arcade"&&journey&&<DuckJourney page={page} list={page} onHappy={()=>setHappy(true)} onDismiss={()=>{setJourney(false);setHappy(false);}}/>}</main>;}
 function DashboardPreview(){
- const [theme,setTheme]=useState('light');
+ const [selected,setSelected]=useState(null),[hovered,setHovered]=useState(false),[dialogTheme,setDialogTheme]=useState('light');
  const dialog=React.useRef(null);
- const asset='/portfolio-media/d1-d9-'+theme+'.svg';
+ const theme=selected||(hovered?'dark':'light');
+ const asset=t=>'/portfolio-media/d9-dashboard-'+t+'.webp';
  return <div className="dashboard-project-preview">
-   <button type="button" className="project-card-media project-card-link" onClick={()=>dialog.current?.showModal()} aria-label="Enlarge dashboard preview">
-     <img className="project-card-image" src={asset} alt={'D1/D9 dashboard in '+theme+' mode, with sample data'} loading="lazy" decoding="async"/>
+   <button type="button" className="project-card-media project-card-link dashboard-image-swap" data-preview-theme={theme}
+     onPointerEnter={e=>{if(e.pointerType==='mouse'&&window.matchMedia('(hover: hover)').matches)setHovered(true);}}
+     onPointerLeave={()=>setHovered(false)}
+     onClick={()=>{setDialogTheme(theme);dialog.current?.showModal();}} aria-label={'Enlarge '+theme+' dashboard preview'}>
+     {['light','dark'].map(t=><img className="project-card-image" key={t} data-theme={t} src={asset(t)} alt="" aria-hidden="true" loading="lazy" decoding="async"/>)}
      <span className="project-card-hover">Enlarge preview ↗</span>
    </button>
    <div className="dashboard-preview-controls" role="group" aria-label="Dashboard preview theme">
-     {['light','dark'].map(t=><button type="button" key={t} aria-pressed={theme===t} onClick={()=>setTheme(t)}>{t==='light'?'Light':'Dark'}</button>)}
+     {['light','dark'].map(t=><button type="button" key={t} aria-pressed={theme===t} onClick={()=>setSelected(t)}>{t==='light'?'Light':'Dark'}</button>)}
    </div>
    <dialog ref={dialog} className="project-video-dialog dashboard-preview-dialog" aria-label="D1/D9 dashboard preview" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close();}}>
-     <div className="project-video-heading"><div><h2>D1/D9 dashboard</h2><p>Based on the original dashboard, with sample data.</p></div><button type="button" aria-label="Close dashboard preview" onClick={()=>dialog.current?.close()}>×</button></div>
-     <img src={asset} alt={'Six dashboard charts in '+theme+' mode, with sample data'}/>
+     <div className="project-video-heading"><div><h2>D1/D9 dashboard</h2><p>Original dashboard layout. Chart values and area names are samples.</p></div><button type="button" aria-label="Close dashboard preview" onClick={()=>dialog.current?.close()}>×</button></div>
+     <img src={asset(dialogTheme)} alt={'Six dashboard charts in '+dialogTheme+' mode, with sample data'}/>
    </dialog>
  </div>;
 }

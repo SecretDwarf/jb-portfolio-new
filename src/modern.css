@@ -544,3 +544,11 @@
 .dashboard-preview-dialog img{display:block;width:100%;height:auto;border-radius:4px}
 
 .modern-projects .project-brick-image{object-fit:contain;background:#000}
+
+/* The pointer can preview dark mode without changing the rest of the site. */
+.modern-projects .dashboard-image-swap{background:#101827}
+.modern-projects .dashboard-image-swap .project-card-image{position:absolute;inset:0;object-fit:contain;opacity:0;transform:none;transition:opacity .18s ease}
+.modern-projects .dashboard-image-swap[data-preview-theme="light"] [data-theme="light"],
+.modern-projects .dashboard-image-swap[data-preview-theme="dark"] [data-theme="dark"]{opacity:1}
+.modern-projects .dashboard-image-swap .project-card-hover{inset:auto 0 0;padding:.35rem .5rem;font-size:.78rem;background:var(--card-bg)}
+@media(prefers-reduced-motion:reduce){.modern-projects .dashboard-image-swap .project-card-image{transition:none}}
