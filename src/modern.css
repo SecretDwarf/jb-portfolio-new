@@ -419,3 +419,19 @@
 @keyframes studio-path-enter{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){.style-arcade .site-preview-options{grid-template-columns:1fr}.studio-breadcrumb{gap:4px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.studio-breadcrumb .studio-path-keyword{animation:none}}
+
+/* Four editorial tiles: introduction, work, background, and live site preview. */
+.site-preview{position:relative}
+.style-minimal .site-preview .checker-outline{inset:0}
+.style-minimal .home-resume-actions{gap:16px;align-items:center;margin-top:23px}
+.style-minimal .home-resume-actions .modern-secondary{min-height:44px;padding:8px 0;border:0;border-radius:0;text-decoration:underline;text-underline-offset:4px;color:var(--accent);font-weight:600;background:transparent}
+.selected-work h2{font-size:clamp(26px,3vw,42px);font-weight:600;margin:12px 0 8px;line-height:1.15}
+.style-minimal .selected-work h2{font-family:Georgia,"Times New Roman",serif;font-weight:500}
+.selected-work p:not(.modern-kicker){color:var(--quiet);line-height:1.6;margin:0 0 18px}
+.selected-work ul{list-style:none;margin:0 0 24px;padding:0;width:100%;max-width:480px}
+.selected-work li{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:3px}
+.selected-work li:last-child{border-bottom:1px solid var(--line)}
+.selected-work li strong{font-weight:650;font-size:15px}
+.selected-work li span{color:var(--quiet);font-size:12px}
+.selected-work .modern-primary{align-self:flex-start}
+@media(max-width:700px){.style-minimal .site-preview{padding:38px 27px}.style-minimal .home-resume-actions{gap:12px}}
