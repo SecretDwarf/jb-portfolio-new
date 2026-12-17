@@ -29,6 +29,6 @@ export default function ContactForm({mode='minimal',onStatusChange,onSent}){
   <label>Message<textarea name="message" rows={5} required value={message} onChange={e=>setMessage(e.target.value)}/></label>
   <button className="modern-primary" type="submit" disabled={status==='sending'}>{status==='sending'?'Sending…':'Send message ↗'}</button>
   {status==='sent'&&<ThankYou mode={mode}/>}
-  {status==='error'&&<p role="alert">Message could not be sent. Please use the email link above or try again.</p>}
+  {status==='error'&&<p role="alert">Message could not be sent. Please use the email link below or try again.</p>}
  </form>;
 }
