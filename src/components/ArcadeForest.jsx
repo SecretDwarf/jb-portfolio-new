@@ -8,8 +8,16 @@ function Pine({x,y,size}){
   <path fill="var(--forest-leaf)" d="M-2-41h2v16h-8v-3h4v-7h2zm0 20h2v8h-13v-3h7v-4h4zm0 12h2v4h-16v-3h14z"/>
  </g>;
 }
-export default function ArcadeForest({celebrate}){
- return <div className={'arcade-forest'+(celebrate?' arcade-forest-reveal':'')} aria-hidden="true">
+function FlyingDuck({x,y,scale}){
+ return <g transform={`translate(${x} ${y}) scale(${scale})`}>
+  <path d="M1 10h4V7h7V5h2V2h6v2h2v2h3v3h-4v4h-4v2H7v-2H3v-1H1z" fill="var(--forest-bird)"/>
+  <path d="M21 6h5v3h-5z" fill="var(--forest-beak)"/>
+  <path d="M18 4h2v2h-2z" fill="var(--forest-eye)"/>
+  <path className="arcade-flock-wing" d="M7 11V8H5V6H3V3h5v2h3v2h5v4h-3v2h-4v-2z" fill="var(--forest-wing)"/>
+ </g>;
+}
+export default function ArcadeForest({celebrate,flight=0,raining=false}){
+ return <div className={'arcade-forest'+(celebrate?' arcade-forest-reveal':'')+(raining?' arcade-forest-raining':'')} aria-hidden="true">
   <div className="arcade-forest-glow"><i/><i/><i/></div>
   <svg className="arcade-forest-sun" viewBox="0 0 64 64" shapeRendering="crispEdges">
    <path fill="var(--forest-sun)" d="M26 12h12v4h8v5h5v8h4v6h-4v8h-5v5h-8v4H26v-4h-8v-5h-5v-8H9v-6h4v-8h5v-5h8z"/>
@@ -21,6 +29,12 @@ export default function ArcadeForest({celebrate}){
    {pines.map(([x,y,size])=><Pine key={x} x={x} y={y+24} size={size}/>)}
    <path fill="var(--forest-ground)" d="M0 178h39v5h44v5h32v5h53v-2h34v-5h50v-8h41v-6h39v-5h28v37H0z"/>
    <path fill="var(--forest-leaf)" opacity=".8" d="M38 190h4v4h-4zm11-4h4v4h-4zm42 9h3v3h-3zm166-6h5v3h-5zm23 6h4v4h-4zm38-13h3v3h-3z"/>
+  </svg>
+  <svg key={flight} className={'arcade-flock'+(flight?' arcade-flock-sendoff':'')} viewBox="0 0 118 65" shapeRendering="crispEdges">
+   <FlyingDuck x={76} y={4} scale={1.25}/>
+   <FlyingDuck x={49} y={27} scale={.82}/>
+   <FlyingDuck x={17} y={22} scale={.71}/>
+   <FlyingDuck x={0} y={41} scale={1.05}/>
   </svg>
  </div>;
 }

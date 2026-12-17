@@ -682,3 +682,30 @@
 .arcade-forest-glow i:nth-child(3){transform:rotate(8deg)}
 @media(max-width:700px){.arcade-forest-silhouette{height:42vh}.arcade-forest-glow i{right:11%}}
 @media(prefers-reduced-motion:reduce){.arcade-forest-reveal{animation:none}}
+
+/* Pause for the reunion, then move the family into the sky behind the cards. */
+.journey-happy .journey-family,.journey-happy .journey-duck>svg{animation:duck-goodbye 1.15s .72s ease-in both}
+@keyframes duck-goodbye{from{opacity:1}to{opacity:0}}
+.arcade-forest{--forest-bird:#a97739;--forest-wing:#e1b866;--forest-beak:#a66035;--forest-eye:#593f35}
+.modern-dark .arcade-forest{--forest-bird:#dbb274;--forest-wing:#f4d394;--forest-beak:#d79960;--forest-eye:#3c352e}
+.arcade-flock{position:absolute;left:0;top:0;width:clamp(84px,12vw,148px);overflow:visible;
+ opacity:0;animation:forest-flyby 27s 1.6s linear infinite both}
+.arcade-flock-sendoff{animation-delay:1.45s}
+.arcade-forest-raining .arcade-flock{visibility:hidden;animation-play-state:paused}
+.arcade-flock-wing{transform-box:fill-box;transform-origin:center bottom;animation:forest-wingbeat .58s steps(2,end) infinite}
+.arcade-flock g:nth-child(2) .arcade-flock-wing{animation-delay:-.16s}
+.arcade-flock g:nth-child(3) .arcade-flock-wing{animation-delay:-.28s}
+.arcade-flock g:nth-child(4) .arcade-flock-wing{animation-delay:-.38s}
+@keyframes forest-wingbeat{0%,100%{transform:scaleY(1)}48%{transform:translateY(2px) scaleY(-.62)}}
+@keyframes forest-flyby{
+ 0%{transform:translate3d(-155px,53vh,0);opacity:0}
+ 3%{opacity:.82}
+ 15%{transform:translate3d(30vw,32vh,0);opacity:.82}
+ 28%{transform:translate3d(69vw,22vh,0);opacity:.82}
+ 39%{transform:translate3d(106vw,18vh,0);opacity:0}
+ 100%{transform:translate3d(106vw,18vh,0);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .journey-happy .journey-family,.journey-happy .journey-duck>svg,.arcade-flock,.arcade-flock-wing{animation:none}
+ .arcade-flock{transform:translate3d(61vw,22vh,0);opacity:.62}
+}
