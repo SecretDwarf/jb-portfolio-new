@@ -3,7 +3,7 @@ import {forestDepthOffsets} from './forestParallax.mjs';
 
 const pines=[[10,135,3.2],[50,168,2.1],[90,146,2.45],[128,177,1.4],[182,193,1.2],[218,184,1.25],[257,168,1.75],[296,188,1.55],[325,143,2.55],[362,134,3.3]];
 const stars=[[12,21,3],[34,38,1.5],[52,14,2.5],[82,44,2],[106,21,3],[128,34,1.5],[140,57,2],[159,17,2],[185,32,3],[213,42,1.5],[231,13,2],[256,34,1.5],[271,53,3],[297,9,1.5],[322,31,3],[349,20,2],[335,67,1.5]];
-function Pine({x,y,size}){
+export function Pine({x,y,size}){
  return <g transform={`translate(${x} ${y}) scale(${size})`}>
   <path fill="var(--forest-trunk)" d="M-2-5h4v16h-4z"/>
   <path fill="var(--forest-evergreen)" d="M-2-45h4v5h3v5h3v5h3v5h-3v3h5v5h3v5h-5v3h8v6h-38v-6h8v-3h-5v-5h3v-5h5v-3h-3v-5h3v-5h3v-5h3z"/>

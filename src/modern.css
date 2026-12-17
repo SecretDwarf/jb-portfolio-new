@@ -868,3 +868,19 @@
 .duck-walking.journey-duckling-follower .duckling-umbrella{animation:none}
 .journey-happy .journey-duckling-follower>svg{animation:duck-goodbye 1.15s .72s ease-in both}
 @media(prefers-reduced-motion:reduce){.journey-happy .journey-duckling-follower>svg{animation:none}}
+
+/* The tips get out of the way after the first bend; touch steering stays put. */
+.journey-hud.journey-hud-quiet{display:none}
+@media(max-width:700px){
+ .journey-hud.journey-hud-quiet{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;padding:3px 5px 3px 10px;box-shadow:2px 2px 0 var(--accent)}
+ .journey-hud-quiet .journey-phone-steering{grid-row:1;grid-column:1}
+ .journey-hud-quiet>button{grid-row:1;grid-column:2}
+}
+.journey-pine-house{--forest-evergreen:#315e59;--forest-leaf:#709086;--forest-trunk:#57674c;--hideout-floor:#2d5047}
+.modern-dark .journey-pine-house{--forest-evergreen:#1d3d47;--forest-leaf:#507d73;--forest-trunk:#655649;--hideout-floor:#2c4b4c}
+.journey-happy .journey-pine-house{--forest-evergreen:#1a7158;--forest-leaf:#65aa73}
+.modern-dark .journey-happy .journey-pine-house{--forest-evergreen:#173947;--forest-leaf:#37675d}
+.journey-family-pine>svg:not(.journey-house),.journey-family-cave>svg:not(.journey-house){position:absolute;bottom:9px}
+.journey-family>svg:nth-child(2){left:19px}
+.journey-family>svg:nth-child(3){right:19px}
+.journey-family>svg:nth-child(4){right:1px;bottom:5px}

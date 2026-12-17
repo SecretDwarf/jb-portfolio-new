@@ -102,3 +102,15 @@ export function duckTrainBehind(points,count,spacing=22){
  if(!train.length&&max&&travelled>0)train.push(points[0]);
  return train;
 }
+
+export function clearedFirstTurn(points,index,duck,margin=24){
+ for(let i=1;i<points.length-1;i++){
+  const a=points[i-1],b=points[i],c=points[i+1];
+  const x=b.x-a.x,y=b.y-a.y,nextX=c.x-b.x,nextY=c.y-b.y;
+  const length=Math.hypot(nextX,nextY);
+  if(!length||!Math.hypot(x,y))continue;
+  if(Math.abs(x*nextY-y*nextX)<.1)continue;
+  return index>i+1||(index===i+1&&Math.hypot(duck.x-b.x,duck.y-b.y)>=Math.min(margin,length*.8));
+ }
+ return false;
+}
