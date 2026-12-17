@@ -758,3 +758,42 @@
  .journey-hud.journey-hud-happy{grid-template-columns:minmax(0,1fr) auto 44px}
  .journey-hud .journey-replay-button{padding-inline:8px}
 }
+
+/* A light editor pane instead of a dark terminal inside Studio's day palette. */
+.studio-contact-chrome{display:none}
+.style-studio:not(.modern-dark) .modern-contact.contact-quiet{grid-template-columns:minmax(0,720px);margin-top:26px}
+.style-studio:not(.modern-dark) .modern-contact>div{
+ --contact-border:#bccddd;--contact-prompt:#206662;--contact-accent:#164a92;
+ background:#f8fbff;border:1px solid var(--contact-border);color:#1c3554;
+ border-radius:9px;padding:clamp(16px,3vw,29px);gap:18px;
+ box-shadow:0 8px 24px #203e6517;overflow:hidden;
+}
+.style-studio:not(.modern-dark) .studio-contact-chrome{
+ display:flex;align-items:center;gap:9px;background:#e7eef8;color:#284969;
+ margin:calc(-1 * clamp(16px,3vw,29px)) calc(-1 * clamp(16px,3vw,29px)) 3px;
+ padding:9px clamp(16px,3vw,29px);align-self:stretch;border-bottom:1px solid var(--contact-border);
+ font:600 .82rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.style-studio:not(.modern-dark) .studio-contact-chrome span{color:#5b4095}
+.style-studio:not(.modern-dark) .modern-contact>div h2{color:#203b60;margin:0}
+.style-studio:not(.modern-dark) .modern-contact>div h2::before,.style-studio:not(.modern-dark) .shared-contact-form label::before{color:var(--contact-prompt)}
+.style-studio:not(.modern-dark) .shared-contact-form{margin-top:0;gap:16px}
+.style-studio:not(.modern-dark) .shared-contact-form label{
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px;
+ color:#284568;
+}
+.style-studio:not(.modern-dark) .shared-contact-form :is(input,textarea){
+ grid-column:1/-1;background:#fff;color:#1d3452;border-color:#a8bfd7;border-radius:4px;
+}
+.style-studio:not(.modern-dark) .modern-contact>div .modern-primary{
+ background:var(--contact-accent);color:#fff;border-color:var(--contact-accent);min-height:44px;
+}
+.style-studio:not(.modern-dark) .modern-contact>div .modern-primary:hover{background:#103b78}
+.style-studio:not(.modern-dark) .modern-contact>div p{color:#365372}
+.style-studio:not(.modern-dark) .contact-links{gap:8px;border-color:#c3d2e4}
+.modern-shell.style-studio:not(.modern-dark) .contact-links a{background:#fff;color:#234d7d;border-color:#b0c4dc}
+.modern-shell.style-studio:not(.modern-dark) .contact-links a:hover{background:#e8f1fd;color:#103d75;border-color:#527eaf}
+.style-studio:not(.modern-dark) .terminal-receipt{background:#ebf7f3;border-color:#a9cbbe;color:#204f45}
+.style-studio:not(.modern-dark) .terminal-receipt :is(p,span){color:#20574b}
+.style-studio:not(.modern-dark) .terminal-prompt i{background:#20574b}
+.modern-shell .footer-view-buttons button{min-height:44px}
