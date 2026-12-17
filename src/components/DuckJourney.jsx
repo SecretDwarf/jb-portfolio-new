@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {flushSync} from 'react-dom';
-import {isDuckCovered,isStraightDown,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll,ducklingBehind} from './duckTrail.mjs';
+import {isDuckCovered,isStraightDown,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll,ducklingBehind,desktopCanopyGap,shouldFollowDownhill} from './duckTrail.mjs';
 import FallingPixels from './FallingPixels';
 
 const speed=155;
@@ -30,11 +30,12 @@ function PixelHouse(){return <svg className="journey-house" viewBox="0 0 112 76"
 function Duck({adult=false}){return <svg className={adult?'journey-adult':undefined} viewBox="0 0 40 34" aria-hidden="true" shapeRendering="crispEdges"><path d="M4 18h7v-4h15v-4h11v21H8V25H4Z" fill={adult?'#f2b74a':'#f8cf62'}/><path d="M24 2h12v4h3v13H23V6h1Z" fill="#ffe58a"/><path d="M36 11h4v6h-4Z" fill="#d78336"/><path d="M32 7h3v3h-3Z" fill="#273a48"/><path d="M12 19h15v7H12Z" fill="#e9ad45"/><path className="duck-feet" d="M13 31h7v3h-7Zm12 0h7v3h-7Z" fill="#c47a35"/></svg>}
 export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,trigger,replay=false,pair=false,rewardMessage}){
  const [phase,setPhase]=useState('idle'),[moving,setMoving]=useState(false),[pos,setPos]=useState(null),[umbrella,setUmbrella]=useState(null),[finish,setFinish]=useState(null),[downhill,setDownhill]=useState(false),[drop,setDrop]=useState(null),[laneWidth,setLaneWidth]=useState(0),[facingLeft,setFacingLeft]=useState(false),[follower,setFollower]=useState(null);
- const game=useRef({points:[],index:1,duck:null,umbrella:null,phase:'idle',drag:null,moving:false,downhill:false,umbrellaHover:false,dropping:false,guided:false,facingLeft:false,track:[]}),button=useRef(null),happy=useRef(onHappy);happy.current=onHappy;
+ const game=useRef({points:[],index:1,duck:null,umbrella:null,phase:'idle',drag:null,moving:false,downhill:false,umbrellaHover:false,dropping:false,guided:false,facingLeft:false,track:[],cursor:null}),button=useRef(null),happy=useRef(onHappy);happy.current=onHappy;
  const endDrop=()=>{game.current.dropping=false;setDrop(null);};
- const getWeather=()=>({umbrella:game.current.dropping?null:game.current.umbrella,suppressCursor:game.current.umbrellaHover||!!game.current.drag||game.current.dropping});
+ const getWeather=()=>({umbrella:game.current.dropping?null:game.current.umbrella,suppressCursor:game.current.umbrellaHover||!!game.current.drag||!!game.current.cursor||game.current.dropping});
  const changePhase=p=>{game.current.phase=p;setPhase(p);};
  const place=(x,y)=>{const g=game.current;g.umbrella={x,y};setUmbrella(g.umbrella);};
+ const placeAtCursor=()=>{const g=game.current;if(!g.cursor)return;const b=page.current.getBoundingClientRect();place(phoneCanopyX(g.cursor.x-b.left,b.width),g.cursor.y-b.top);};
  const start=()=>{if(game.current.dropping)endDrop();if(game.current.phase==='idle')changePhase('walking');};
  const steer=(x,width)=>{
   const g=game.current;
@@ -42,10 +43,10 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
   start();
   place(phoneCanopyX(x,width),g.duck.y-phoneCanopyHeight);
  };
- const down=e=>{if(game.current.phase==='thanks')return;e.preventDefault();start();const g=game.current,base=page.current.getBoundingClientRect();if(e.pointerType==='touch'&&window.matchMedia('(max-width:700px)').matches)steer(g.umbrella.x,base.width);else g.guided=false;g.drag={id:e.pointerId,dx:e.clientX-base.left-g.umbrella.x,dy:e.clientY-base.top-g.umbrella.y,clientX:e.clientX,clientY:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);if(e.pointerType!=='touch')e.currentTarget.focus({preventScroll:true});};
+ const down=e=>{if(game.current.phase==='thanks')return;e.preventDefault();start();const g=game.current,base=page.current.getBoundingClientRect();g.cursor=null;if(e.pointerType==='touch'&&window.matchMedia('(max-width:700px)').matches)steer(g.umbrella.x,base.width);else g.guided=false;g.drag={id:e.pointerId,dx:e.clientX-base.left-g.umbrella.x,dy:e.clientY-base.top-g.umbrella.y,clientX:e.clientX,clientY:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);if(e.pointerType!=='touch')e.currentTarget.focus({preventScroll:true});};
  const move=e=>{const g=game.current;if(!g.drag||g.drag.id!==e.pointerId)return;const base=page.current.getBoundingClientRect();g.drag.clientX=e.clientX;g.drag.clientY=e.clientY;if(g.guided)steer(e.clientX-base.left-g.drag.dx,base.width);else place(e.clientX-base.left-g.drag.dx,e.clientY-base.top-g.drag.dy);};
  const release=e=>{if(game.current.drag?.id===e.pointerId)game.current.drag=null;};
- const key=e=>{const directions={ArrowLeft:[-28,0],ArrowRight:[28,0],ArrowUp:[0,-28],ArrowDown:[0,28]};if(e.key==='Enter'||e.key===' '){e.preventDefault();start();}else if(directions[e.key]){e.preventDefault();start();const [x,y]=directions[e.key],u=game.current.umbrella;game.current.guided=false;place(u.x+x,u.y+y);button.current?.scrollIntoView({block:'nearest',inline:'nearest'});}};
+ const key=e=>{const directions={ArrowLeft:[-28,0],ArrowRight:[28,0],ArrowUp:[0,-28],ArrowDown:[0,28]};if(e.key==='Enter'||e.key===' '){e.preventDefault();start();}else if(directions[e.key]){e.preventDefault();start();const [x,y]=directions[e.key],u=game.current.umbrella;game.current.guided=false;game.current.cursor=null;place(u.x+x,u.y+y);button.current?.scrollIntoView({block:'nearest',inline:'nearest'});}};
  useEffect(()=>{
   let frame=0,last=0,dropTimer,pageTop=0,scrollCarry=0,intro=null;
   const calm=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -59,8 +60,8 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
     g.duck=points[0];
     if(pair){g.track=[{x:Math.max(13,g.duck.x-21),y:g.duck.y},g.duck];setFollower(g.track[0]);}
     const phone=window.matchMedia('(max-width:700px)').matches;
-    const landing=phone?Math.round(base.width*.74):Math.min(base.width-38,g.duck.x+106);
-    g.umbrella={x:landing,y:g.duck.y-(phone?42:57)};
+    const landing=phone?Math.round(base.width*.74):Math.min(base.width-38,g.duck.x+desktopCanopyGap(window.innerWidth));
+    g.umbrella={x:landing,y:g.duck.y-(phone?42:64)};
     if(phone||replay){
      const screen=window.visualViewport;
      const top=window.scrollY,to=phoneIntroScroll(pageTop+g.duck.y,top,screen?.height??window.innerHeight,screen?.offsetTop??0,replay);
@@ -77,6 +78,12 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
    setFinish(points.at(-1));
   };
   measure();const observer=new ResizeObserver(measure);observer.observe(list.current);observer.observe(page.current);
+  const onCursor=e=>{
+   const g=game.current;
+   if(g.phase!=='walking'||g.drag||g.guided||!shouldFollowDownhill(e.pointerType,window.innerWidth,g.duck,g.points[g.index]))return;
+   g.cursor={x:e.clientX,y:e.clientY};placeAtCursor();
+  };
+  window.addEventListener('pointermove',onCursor,{passive:true});
   const tick=now=>{
    const dt=Math.min(.05,(now-(last||now))/1000);last=now;const g=game.current;
    if(intro){
@@ -101,6 +108,7 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
       covered=isDuckCovered(g.duck,g.umbrella,target);
      }
     }
+    if(!straightDown)g.cursor=null;
     if(g.downhill!==straightDown){g.downhill=straightDown;setDownhill(straightDown);}
     if(covered&&target){
      const dx=target.x-g.duck.x,d=dist(g.duck,target),step=Math.min((g.guided?110:speed)*dt,d);
@@ -117,6 +125,7 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
        flushSync(updateSprites);
        window.scrollBy({top:scroll,left:0,behavior:'instant'});
        if(g.drag&&!g.guided)g.drag.dy+=window.scrollY-before;
+       else if(g.cursor)placeAtCursor();
       }else updateSprites();
      }
      if(d<=step+.01){
@@ -127,7 +136,7 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
     if(g.moving!==covered){g.moving=covered;setMoving(covered);}
    }
    frame=requestAnimationFrame(tick);
-  };frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);clearTimeout(dropTimer);observer.disconnect();};
+  };frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);clearTimeout(dropTimer);observer.disconnect();window.removeEventListener('pointermove',onCursor);};
  },[]);
  const at=p=>({left:p.x,top:p.y});
  if(!pos||!umbrella||!finish)return null;
@@ -140,7 +149,7 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
   <aside className={'journey-hud'+(phase==='thanks'?' journey-hud-happy':'')} aria-label="Duckling adventure instructions">
    <span className="journey-hud-badge" aria-hidden="true"><Duck/></span>
    <div className="journey-hud-copy"><strong>{phase==='thanks'?'Home again!':'Duckling adventure'}</strong>
-    <p role="status">{phase==='thanks'?rewardMessage||'The duckling made it back to its family!':laneWidth>0&&laneWidth<=700?(phase==='idle'?'Slide the umbrella over the duck.':'Keep the umbrella over him as he turns.'):phase==='idle'?'Drag the umbrella, or use the arrow keys to guide him.':downhill?'Going down? Keep the umbrella above him.':moving?'Keep the umbrella close when he turns.':'The duckling is waiting for cover.'}</p>
+    <p role="status">{phase==='thanks'?rewardMessage||'The duckling made it back to its family!':laneWidth>0&&laneWidth<=700?(phase==='idle'?'Slide the umbrella over the duck.':'Keep the umbrella over him as he turns.'):phase==='idle'?'Drag the umbrella, or use the arrow keys to guide him.':downhill?'Going downhill? Move the cursor above him.':moving?'Keep the umbrella close when he turns.':'The duckling is waiting for cover.'}</p>
    </div>
    {phase==='thanks'&&<button className="journey-replay-button" type="button" onClick={onReplay} aria-label="Replay from the beginning">Replay</button>}
    <button type="button" onClick={onDismiss} aria-label="Close duckling adventure">×</button>

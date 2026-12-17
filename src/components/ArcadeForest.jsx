@@ -19,10 +19,14 @@ function FlyingDuck({x,y,scale}){
  </g>;
 }
 
-function ForestSky({dark}){
+function ForestSky({dark,raining}){
  const glow=useId();
  return <div className="arcade-forest-sky">
-  {dark?<><div className="arcade-night-haze"/>
+  {raining?<svg className="arcade-storm-clouds" viewBox="0 0 360 115" preserveAspectRatio="none" shapeRendering="crispEdges">
+   <path fill="var(--storm-cloud-back)" d="M0 12h31V7h21V3h48v6h21v5h41V9h26V4h46v5h23v5h31v-4h19V4h53v47h-42v5h-43v-5h-46v-6h-49v6h-44v7h-36v-6H67v-7H20v5H0z"/>
+   <path fill="var(--storm-cloud-front)" d="M0 21h23v-5h39v5h27v5h42v-4h26v-4h31v5h38v6h24v-5h26v-6h41v4h43v32h-35v7h-35v5h-46v-5h-21v-4h-47v4h-30v8h-48v-7H58v-6H32v5H0z"/>
+   <path fill="var(--storm-cloud-back)" opacity=".48" d="M28 74h31v-4h53v6h33v6h-29v4H60v-5H28zm170 11h42v-7h54v6h39v7h-26v4h-63v-4h-46z"/>
+  </svg>:dark?<><div className="arcade-night-haze"/>
    <svg className="arcade-night-stars" viewBox="0 0 360 100" preserveAspectRatio="none" shapeRendering="crispEdges">{stars.map(([x,y,d],i)=>d>2?<path key={x} d={`M${x-d} ${y}h${d*2}v1h-${d*2}z M${x} ${y-d}h1v${d*2}h-1z`} fill="var(--forest-star)" opacity={i%3?.55:.9}/>:<rect key={x} x={x} y={y} width={d} height={d} fill="var(--forest-star)" opacity=".55"/>)}</svg>
    <svg className="arcade-forest-moon" viewBox="0 0 64 64" shapeRendering="crispEdges">
     <path fill="var(--forest-moon)" d="M30 6h13v3h-6v5h-6v8h-4v15h4v8h6v4h11v-3h7v6h-5v4h-8v4H25v-4h-8v-5h-5v-9H8V22h4v-8h6v-4h12z"/>
@@ -69,7 +73,7 @@ export default function ArcadeForest({celebrate,flight=0,raining=false,dark=fals
   return()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',update);window.removeEventListener('resize',update);motion.removeEventListener('change',update);};
  },[]);
  return <div ref={root} data-forest-scene={dark?'night':'day'} data-forest-backdrop={backdrop} className={'arcade-forest'+(celebrate?' arcade-forest-reveal':'')+(raining?' arcade-forest-raining':'')} aria-hidden="true">
-  <ForestSky dark={dark}/>
+  <ForestSky dark={dark} raining={raining}/>
   <svg className="arcade-forest-mountains" viewBox="0 0 360 204" preserveAspectRatio="none" shapeRendering="crispEdges">
    <path fill="var(--mountain-back)" d="M0 164h19v-8h9v-9h10v-11h8v-10h8v-11h7v-11h8v-10h6v-10h10v9h7v11h10v7h8v10h12v8h12v9h14v8h17v7h16v-4h10v-9h8v-11h10v-9h9v-10h8v-13h8v-8h13v10h9v11h10v9h9v10h12v7h14v8h14v10h10v7h20v8h5v27H0z"/>
    <path fill="var(--mountain-main)" d="M0 173h27v-8h15v-10h12v-9h7v-11h8v-12h7v-12h8V99h8V86h7V74h6V62h7V49h5V39h9v9h7v12h8v12h9v11h10v11h9v9h9v13h13v9h12v10h14v7h15v8h16v10h22v11h27v8h45v13h18v12H0z"/>
@@ -104,7 +108,7 @@ export default function ArcadeForest({celebrate,flight=0,raining=false,dark=fals
    <FlyingDuck x={17} y={22} scale={.71}/>
    <FlyingDuck x={0} y={41} scale={1.05}/>
   </svg>
-  {Array.from({length:visibleDucklings},(_,slot)=>{const i=umbrellaCount-1-wave*16-slot;return <svg key={'umbrella-'+i} className="arcade-umbrella-duckling" onAnimationIteration={slot===0&&totalWaves>1?()=>setUmbrellaWave(v=>v+1):undefined} style={{'--umbrella-flight-delay':`${3+slot*2.75}s`,'--umbrella-flight-lane':`${29+(i%4)*7}vh`,'--umbrella-tint':['#77b6ef','#e9aa68','#bca5ef','#7bd1ac'][i%4]}} viewBox="0 0 36 34" shapeRendering="crispEdges">
+  {Array.from({length:visibleDucklings},(_,slot)=>{const i=umbrellaCount-1-wave*16-slot;return <svg key={'umbrella-'+i} className="arcade-umbrella-duckling" onAnimationIteration={slot===0&&totalWaves>1?()=>setUmbrellaWave(v=>v+1):undefined} style={{'--umbrella-flight-delay':`${3+slot*2.75}s`,'--umbrella-flight-lane':`${15+(i%4)*4}vh`,'--umbrella-tint':['#77b6ef','#e9aa68','#bca5ef','#7bd1ac'][i%4]}} viewBox="0 0 36 34" shapeRendering="crispEdges">
    <path d="M2 10h3V7h4V4h5V2h7v2h5v3h5v3h3v3H2z" fill="var(--umbrella-tint)"/>
    <path d="M17 12h2v14h3v-3h2v5h-7z" fill="#537291"/>
    <FlyingDuck x={7} y={18} scale={.9}/>

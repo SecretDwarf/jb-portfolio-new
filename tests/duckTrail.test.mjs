@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {isDuckCovered,isInUmbrellaShadow,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll} from '../src/components/duckTrail.mjs';
+import {isDuckCovered,isInUmbrellaShadow,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll,desktopCanopyGap,shouldFollowDownhill} from '../src/components/duckTrail.mjs';
 test('desktop crosses the gap without crossing the cards',()=>{
  const cards=[{kind:'hero',left:100,right:900,top:30,bottom:510},{kind:'work',left:36,right:475,top:564,bottom:814},{kind:'about',left:525,right:964,top:564,bottom:814},{left:36,right:964,top:868,bottom:1130}];
  const pts=planDuckTrail(1000,cards);
@@ -77,4 +77,14 @@ test('replay can frame the start from the end on both desktop and phone',()=>{
  assert.equal(phoneIntroScroll(350,1000,700,0),1000);
  assert.equal(phoneIntroScroll(350,1000,700,0,true),49);
  assert.equal(phoneIntroScroll(200,1000,700,0,true),0);
+});
+
+test('cursor-follow is limited to desktop downhill and larger windows give the umbrella more room',()=>{
+ const duck={x:100,y:200};
+ assert.equal(shouldFollowDownhill('mouse',1440,duck,{x:100,y:400}),true);
+ for(const target of [{x:145,y:220},{x:100,y:170},null])assert.equal(shouldFollowDownhill('mouse',1440,duck,target),false);
+ assert.equal(shouldFollowDownhill('touch',1024,duck,{x:100,y:400}),false);
+ assert.equal(shouldFollowDownhill('mouse',680,duck,{x:100,y:400}),false);
+ assert.ok(desktopCanopyGap(1440)>desktopCanopyGap(900));
+ assert.equal(desktopCanopyGap(2400),184);
 });

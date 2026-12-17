@@ -76,3 +76,10 @@ export function ducklingBehind(points,gap=21){
  }
  return points[0];
 }
+
+export function desktopCanopyGap(viewWidth){
+ return Math.min(184,Math.max(118,Math.round((Number.isFinite(viewWidth)?viewWidth:900)*.142)));
+}
+export function shouldFollowDownhill(pointerType,viewWidth,duck,target){
+ return viewWidth>700&&(pointerType==='mouse'||pointerType==='pen')&&!!duck&&isStraightDown(duck,target);
+}

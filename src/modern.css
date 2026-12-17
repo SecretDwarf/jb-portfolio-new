@@ -833,3 +833,29 @@
  12%,100%{transform:translate3d(104vw,calc(var(--umbrella-flight-lane) + 1vh),0);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.arcade-umbrella-duckling{display:none}}
+
+/* Replay replaces all sunlight with an actual storm; keep the selected terrain. */
+.arcade-forest.arcade-forest-raining{
+ --storm-cloud-back:#728899;--storm-cloud-front:#4c677c;--mountain-back:#738594;--mountain-main:#576d80;--mountain-shadow:#405467;--mountain-snow:#d3dde4;--mountain-ice:#a9bdcb;
+ --forest-far:#789590;--forest-near:#5f817c;--forest-evergreen:#315e59;--forest-leaf:#709086;--forest-ground:#396359;
+ --alpine-water:#557e96;--alpine-reflection:#b2c8d2;
+ background:linear-gradient(180deg,#687c8c,#a6b7bf 68%,#b9c6c8);
+}
+.arcade-forest.arcade-forest-raining[data-forest-scene="night"]{
+ --storm-cloud-back:#2c415c;--storm-cloud-front:#152941;--mountain-back:#354765;--mountain-main:#384d68;--mountain-shadow:#2a3d58;--mountain-snow:#90a6bb;--mountain-ice:#7793a8;
+ --forest-far:#36535c;--forest-near:#284e5b;--forest-evergreen:#1d3d47;--forest-leaf:#385e67;--forest-ground:#233f4d;
+ --alpine-water:#2b5269;--alpine-reflection:#85acc2;
+ background:linear-gradient(180deg,#101e33,#2a455b 73%,#3a576a);
+}
+.arcade-storm-clouds{position:absolute;inset:-1% 0 auto;width:100%;height:46%;pointer-events:none}
+.arcade-forest.arcade-forest-raining .arcade-fireflies{display:none}
+.arcade-forest-mountains{height:calc(min(85vh,760px) + 118px)}
+@media(max-width:700px){.arcade-forest-mountains{height:calc(72vh + 118px)}}
+/* The family climbs above the ridge before crossing the center of the scene. */
+@keyframes forest-flyby{
+ 0%{transform:translate3d(-155px,27vh,0);opacity:0}
+ 3%{opacity:.82}
+ 15%{transform:translate3d(30vw,11vh,0);opacity:.82}
+ 28%{transform:translate3d(69vw,8vh,0);opacity:.82}
+ 39%,100%{transform:translate3d(106vw,14vh,0);opacity:0}
+}
