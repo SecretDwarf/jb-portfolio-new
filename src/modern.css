@@ -542,3 +542,5 @@
 .dashboard-preview-controls button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -2px var(--accent);font-weight:750}
 .dashboard-preview-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .dashboard-preview-dialog img{display:block;width:100%;height:auto;border-radius:4px}
+
+.modern-projects .project-brick-image{object-fit:contain;background:#000}
