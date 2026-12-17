@@ -487,8 +487,8 @@
 .modern-shell .journey-active .modern-projects{row-gap:44px}
 .modern-shell .journey-trigger{margin-top:0;margin-bottom:0}
 .duck-journey{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:visible}
-.journey-rain{position:absolute;inset:0;opacity:.12;background:repeating-linear-gradient(95deg,transparent 0 22px,#3a8ffb 23px 24px,transparent 25px 49px);background-size:100% 60px;mask-image:repeating-linear-gradient(0deg,transparent 0 22px,#000 23px 37px,transparent 38px 60px);animation:journey-rain 1.1s linear infinite}
-@keyframes journey-rain{to{background-position:0 60px;mask-position:0 60px}}
+.journey-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:.56}
+.journey-rain canvas{display:block;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 .journey-duck,.journey-family,.journey-umbrella{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:flex-end;justify-content:center}
 .journey-duck{width:32px;height:28px;filter:drop-shadow(0 2px 1px #152d4f55)}
 .journey-duck svg{width:32px;height:28px}
@@ -563,3 +563,14 @@
 .checker-outline span.checker-dark::after{background:color-mix(in srgb,var(--surface) 91%,var(--fg))}
 .checker-outline span.checker-moving::after{opacity:1}
 @media(prefers-reduced-motion:reduce){.checker-outline span::after{opacity:0!important;transition:none}}
+
+/* Match action icon sizes and rhythm without flattening the three design styles. */
+.modern-shell .portfolio-action{gap:.42em;justify-content:center}
+.modern-shell .portfolio-action svg,.portfolio-social-links .footer-link svg{width:1em;height:1em;flex:none}
+.portfolio-social-links .footer-link{display:inline-flex;align-items:center;gap:.42em;min-height:36px}
+.modern-shell .portfolio-action:focus-visible,.modern-shell .site-preview-option:focus-visible,.modern-shell .modern-toggles button:focus-visible,.modern-shell .contact-links a:focus-visible,.portfolio-social-links a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.style-arcade .modern-home .home-resume-actions,.style-arcade .modern-resume-page>.modern-actions{gap:13px}
+.style-arcade .modern-shell .portfolio-action,.modern-shell.style-arcade .portfolio-action{box-shadow:2px 2px 0 var(--bg),4px 4px 0 var(--accent);line-height:1.45}
+.style-arcade .modern-home .home-resume-actions>a{font-size:clamp(.58rem,1.1vw,.76rem)}
+.style-studio .modern-shell .portfolio-action,.modern-shell.style-studio .portfolio-action{border-radius:3px}
+@media(max-width:490px){.modern-home .home-resume-actions>a.portfolio-action{gap:.25em}.modern-home .home-resume-actions>a.portfolio-action svg{width:.9em;height:.9em}.style-arcade .modern-home .home-resume-actions{gap:9px}}

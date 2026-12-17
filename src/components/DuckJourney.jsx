@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {isDuckCovered,isStraightDown,planDuckTrail} from './duckTrail.mjs';
+import FallingPixels from './FallingPixels';
 
 const speed=155;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -55,7 +56,7 @@ export default function DuckJourney({page,list,onHappy,onDismiss}){
  const at=p=>({left:p.x,top:p.y});
  if(!pos||!umbrella||!finish)return null;
  return <div className={'duck-journey '+(phase==='thanks'?'journey-happy':'')} aria-label="Duckling adventure">
-  {phase!=='thanks'&&<div className="journey-rain" aria-hidden="true"/>}
+  {phase!=='thanks'&&<div className="journey-rain" aria-hidden="true"><FallingPixels/></div>}
   <div className="journey-family" style={at(finish)} role="img" aria-label="Duckling family waiting in a home between two trees"><PixelHouse/><Duck adult/><Duck/><Duck adult/></div>
   <div className={'journey-duck'+(moving&&phase==='walking'?' duck-walking':'')} style={at(pos)} aria-hidden="true"><Duck/>{phase==='thanks'&&<span className="journey-thanks">Thank you! ♡</span>}</div>
   {phase!=='thanks'&&<button ref={button} type="button" className="journey-umbrella" aria-label="Drag umbrella or use arrow keys to keep the duckling dry" style={at(umbrella)} onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onKeyDown={key} onClick={e=>{if(e.detail===0)start();}}><svg viewBox="0 0 88 76" aria-hidden="true" shapeRendering="crispEdges"><path d="M2 34h7V25h10V15h15V8h20v7h15v10h10v9h7v7H2Z" fill="#2f78ce"/><path d="M19 25h14V15h20v10h16v9H19Z" fill="#79b8fa"/><path d="M42 41h4v28h12v-9h5v13H42Z" fill="#3e6690"/></svg></button>}
