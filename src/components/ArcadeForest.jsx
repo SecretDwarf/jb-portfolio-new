@@ -92,8 +92,11 @@ export default function ArcadeForest({celebrate,flight=0,raining=false,dark=fals
    <path fill="var(--alpine-water)" d="M0 153h41v-5h47v-3h58v-4h82v5h58v4h50v5h24v49H0z"/>
    <path fill="var(--alpine-reflection)" d="M92 150h66v2H92zm88 2h36v2h-36zm-67 6h91v2h-91zm112 5h47v2h-47zM63 169h44v2H63zm55 3h91v3h-91zm101 7h69v2h-69zM82 185h61v2H82zm70 8h90v2h-90z" opacity=".7"/>
    <path fill="var(--forest-ground)" d="M0 159h24v7h21v7h19v8h19v9h27v7h37v7H0zm360-2h-22v6h-23v9h-18v9h-17v10h-20v7h-28v6h128z"/>
+   <path fill="var(--alpine-snow-shadow)" d="M0 159h24v7h21v7h19v8h19v9h27v7h37v7h-19v-4h-22v-5H77v-8H57v-8H39v-7H19v-7H0zm360-2h-22v6h-23v9h-18v9h-17v10h-20v7h-28v6h15v-4h18v-6h19v-8h18v-9h17v-8h21v-6h20z"/>
+   <path fill="var(--alpine-snow-light)" d="M6 173h14v3h19v5h18v2H32v-4H12v-2H6zm25 17h23v3h17v3H43v-2H31zm269-14h19v-5h23v-4h11v4h-8v4h-19v4h-26zm-23 15h17v-4h25v2h-16v5h-26z"/>
    <path fill="var(--alpine-dock)" d="M280 183h71v5h-71zm22 5h4v9h-4zm38 0h4v10h-4z"/>
-   <path fill="var(--forest-leaf)" d="M10 154h4v8h-4zm6-4h2v9h-2zm25 17h4v8h-4zm279 0h4v9h-4zm8-7h3v10h-3zm23-7h3v10h-3z"/>
+   <path fill="var(--alpine-snow-light)" d="M282 181h56v2h-56z"/>
+   <path fill="var(--forest-evergreen)" opacity=".68" d="M10 154h4v8h-4zm6-4h2v9h-2zm25 17h4v8h-4zm279 0h4v9h-4zm8-7h3v10h-3zm23-7h3v10h-3z"/>
   </svg>:<svg className="arcade-forest-silhouette" viewBox="0 0 360 204" preserveAspectRatio="none" shapeRendering="crispEdges">
    {pines.filter(([, ,size])=>size>=2).map(([x,y,size])=><Pine key={x} x={x} y={y} size={size}/>)}
    <path fill="var(--forest-ground)" d="M0 178h39v5h44v5h32v5h53v-2h34v-5h50v-8h41v-6h39v-5h28v37H0z"/>

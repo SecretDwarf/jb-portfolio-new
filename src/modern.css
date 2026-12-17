@@ -884,3 +884,25 @@
 .journey-family>svg:nth-child(2){left:19px}
 .journey-family>svg:nth-child(3){right:19px}
 .journey-family>svg:nth-child(4){right:1px;bottom:5px}
+
+/* Alpine Lake keeps its open water but puts snow on the slopes, banks, and dock. */
+.arcade-forest[data-forest-backdrop="lake"][data-forest-scene="day"]:not(.arcade-forest-raining){
+ --mountain-back:#c9dce9;--mountain-main:#dbe8f0;--mountain-shadow:#a5bed3;--mountain-snow:#fffef8;--mountain-ice:#edf6fb;
+ --forest-far:#c9e2e9;--forest-near:#b6d3df;--forest-evergreen:#507d8a;--forest-leaf:#c2dfe7;--forest-ground:#f0f7fb;
+ --alpine-water:#5796b5;--alpine-reflection:#dbf5fb;--alpine-snow-shadow:#adc9da;--alpine-snow-light:#fff;
+ background:linear-gradient(180deg,#c9e4f1,#e9f4fb 59%,#f7fbfd);
+}
+.arcade-forest[data-forest-backdrop="lake"][data-forest-scene="night"]:not(.arcade-forest-raining){
+ --mountain-back:#526789;--mountain-main:#91a7c0;--mountain-shadow:#5e7598;--mountain-snow:#e1ebf7;--mountain-ice:#bdcee2;
+ --forest-far:#526e87;--forest-near:#42657f;--forest-evergreen:#31546a;--forest-leaf:#8caabd;--forest-ground:#b9cbdc;
+ --alpine-water:#365b88;--alpine-reflection:#c2d9fe;--alpine-snow-shadow:#7d98b5;--alpine-snow-light:#e5edf6;
+}
+.arcade-forest.arcade-forest-raining[data-forest-backdrop="lake"]{
+ --forest-ground:#b7c8d5;--alpine-snow-shadow:#8199ae;--alpine-snow-light:#dce7ee;
+ --forest-far:#8ca1ae;--forest-near:#758d9e;
+}
+.arcade-forest.arcade-forest-raining[data-forest-backdrop="lake"][data-forest-scene="night"]{
+ --forest-ground:#718ba3;--alpine-snow-shadow:#4a6681;--alpine-snow-light:#a4b8cb;
+}
+.alpine-cave-snow{fill:#edf5f7}
+.modern-dark .alpine-cave-snow{fill:#b3c8dc}

@@ -27,6 +27,7 @@ function CaveHideout(){return <svg className="journey-house journey-cave-house" 
  <path d="M9 65V52h6V42h7V31h8V22h9V13h14V9h15v5h12v7h9v10h8v11h7v11h4v12z" fill="#405673"/>
  <path d="M12 55h8V44h8V34h10V23h11v-6h13v5h-9v8H42v10h-9v11h-7v10H12zM70 16h10v7h9v10h7v9h-7v-7h-9v-8H70z" fill="#879fb8"/>
  <path d="M18 62h13v3H18zm63-2h19v4H81zM43 27h10v4H43zm34 14h11v3H77z" fill="#b5c9dc"/>
+ <path className="alpine-cave-snow" d="M30 22h9v-9h14V9h15v5h12v7h9v4H77v-4H65v-4H53v5H41v7H30zm-17 41h13v3h9v3H13zm68 0h16v-4h7v7H81z"/>
  <path d="M35 66V54h4V44h7v-7h20v7h7v10h4v12z" fill="#202d46"/>
  <path d="M44 67V54h5v-8h14v8h5v13z" fill="#885e4b"/>
  <path d="M48 67V56h5v-5h6v5h5v11z" fill="#e7ac6d"/>
