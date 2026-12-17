@@ -1,5 +1,5 @@
 // Card bounds use coordinates relative to the homepage.
-export function planDuckTrail(width,cards){
+export function planDuckTrail(width,cards,phoneOpening=false){
  if(!cards.length)return [];
  const rows=[];
  for(const c of cards){
@@ -23,7 +23,7 @@ export function planDuckTrail(width,cards){
  }
  // On stacked layouts, cross each real gap and go around the next card
  // on the opposite edge. Never cut diagonally across a card.
- const points=[{x:left,y:rows[1]?(rows[0].bottom+rows[1].top)/2:bottom+24}];
+ const points=[{x:phoneOpening?Math.round(width*.28):left,y:rows[1]?(rows[0].bottom+rows[1].top)/2:bottom+24}];
  let side=left;
  for(let i=1;i<rows.length;i++){
   const before=points.at(-1).y;
@@ -60,4 +60,9 @@ export function phoneFollowDelta(duckScreenY,viewHeight,dt){
  // Scroll only when the duck approaches the lower half, never backwards.
  const drift=Math.max(0,duckScreenY-viewHeight*.54);
  return Math.min(drift*(1-Math.exp(-4.4*dt)),155*dt);
+}
+
+export function phoneIntroScroll(duckPageY,currentScroll,visibleHeight,visibleOffset=0){
+ // Leave the lower part of the visual viewport free for browser chrome and steering.
+ return Math.max(currentScroll,duckPageY-visibleOffset-visibleHeight*.43);
 }

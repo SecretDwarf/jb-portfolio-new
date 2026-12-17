@@ -709,3 +709,17 @@
  .journey-happy .journey-family,.journey-happy .journey-duck>svg,.arcade-flock,.arcade-flock-wing{animation:none}
  .arcade-flock{transform:translate3d(61vw,22vh,0);opacity:.62}
 }
+
+/* Keep the opening duck above the compact iPhone controls and browser toolbar. */
+.arcade-forest-raining .arcade-forest-sun,.arcade-forest-raining .arcade-forest-glow{opacity:0}
+.arcade-forest-sun,.arcade-forest-glow{transition:opacity .75s ease}
+@media(prefers-reduced-motion:reduce){.arcade-forest-sun,.arcade-forest-glow{transition:none}}
+@media(max-width:700px){
+ .modern-shell.style-arcade .modern-home{padding-inline:36px}
+ .journey-hud{width:min(410px,calc(100vw - 26px));grid-template-columns:minmax(0,1fr) 44px;gap:0 8px;padding:7px 9px 4px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+ .journey-hud-badge{display:none}
+ .journey-hud-copy strong{margin-bottom:1px;font-size:.73rem}
+ .modern-shell .journey-hud p{font-size:.76rem;line-height:1.22}
+ .journey-hud button{min-height:44px;min-width:44px}
+ .journey-hud .journey-phone-steering{gap:10px}
+}

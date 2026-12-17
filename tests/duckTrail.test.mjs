@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {isDuckCovered,isInUmbrellaShadow,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta} from '../src/components/duckTrail.mjs';
+import {isDuckCovered,isInUmbrellaShadow,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll} from '../src/components/duckTrail.mjs';
 test('desktop crosses the gap without crossing the cards',()=>{
  const cards=[{kind:'hero',left:100,right:900,top:30,bottom:510},{kind:'work',left:36,right:475,top:564,bottom:814},{kind:'about',left:525,right:964,top:564,bottom:814},{left:36,right:964,top:868,bottom:1130}];
  const pts=planDuckTrail(1000,cards);
@@ -61,4 +61,14 @@ test('phone camera starts after the duck reaches the lower half and never jumps 
  assert.ok(phoneFollowDelta(740,720,.016)<2.5);
  assert.ok(phoneFollowDelta(391,720,.016)>0);
  assert.ok(phoneFollowDelta(414,720,.016)<phoneFollowDelta(740,720,.016));
+});
+
+test('phone opening stages the duck inside the first gap, not at the edge',()=>{
+ const rows=[{left:36,right:354,top:20,bottom:580},{left:36,right:354,top:634,bottom:950},{left:36,right:354,top:1004,bottom:1300}];
+ const route=planDuckTrail(390,rows,true);
+ assert.deepEqual(route[0],{x:109,y:607});
+ assert.equal(route[1].x,371);
+ const scroll=phoneIntroScroll(685,145,640,24);
+ assert.ok(Math.abs((685-scroll-24)-275.2)<.001);
+ assert.equal(phoneIntroScroll(200,145,640,0),145);
 });

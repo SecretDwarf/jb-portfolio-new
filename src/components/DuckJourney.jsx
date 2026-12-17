@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {flushSync} from 'react-dom';
-import {isDuckCovered,isStraightDown,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta} from './duckTrail.mjs';
+import {isDuckCovered,isStraightDown,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll} from './duckTrail.mjs';
 import FallingPixels from './FallingPixels';
 
 const speed=155;
@@ -10,7 +10,7 @@ function trail(page,list){
  return planDuckTrail(base.width,[...list.querySelectorAll(':scope > section, :scope > aside')].map(el=>{
   const b=el.getBoundingClientRect();
   return {kind:el.classList.contains('selected-work')?'work':el.classList.contains('modern-about')?'about':null,left:b.left-base.left,top:b.top-base.top,right:b.right-base.left,bottom:b.bottom-base.top};
- }));
+ }),window.matchMedia('(max-width:700px)').matches);
 }
 function PixelHouse(){return <svg className="journey-house" viewBox="0 0 112 76" aria-hidden="true" shapeRendering="crispEdges">
  <path d="M8 67h96v5H8zM17 72h77v3H17z" fill="#263c35"/>
@@ -47,7 +47,7 @@ export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
  const release=e=>{if(game.current.drag?.id===e.pointerId)game.current.drag=null;};
  const key=e=>{const directions={ArrowLeft:[-28,0],ArrowRight:[28,0],ArrowUp:[0,-28],ArrowDown:[0,28]};if(e.key==='Enter'||e.key===' '){e.preventDefault();start();}else if(directions[e.key]){e.preventDefault();start();const [x,y]=directions[e.key],u=game.current.umbrella;game.current.guided=false;place(u.x+x,u.y+y);button.current?.scrollIntoView({block:'nearest',inline:'nearest'});}};
  useEffect(()=>{
-  let frame=0,last=0,dropTimer,pageTop=0,scrollCarry=0;
+  let frame=0,last=0,dropTimer,pageTop=0,scrollCarry=0,intro=null;
   const calm=window.matchMedia('(prefers-reduced-motion: reduce)');
   const measure=()=>{
    const base=page.current.getBoundingClientRect(),points=trail(page.current,list.current),g=game.current;
@@ -57,7 +57,14 @@ export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
    setLaneWidth(Math.round(base.width));g.points=points;g.index=Math.min(g.index,points.length-1);
    if(initial){
     g.duck=points[0];
-    g.umbrella={x:Math.min(base.width-38,g.duck.x+106),y:g.duck.y-57};
+    const phone=window.matchMedia('(max-width:700px)').matches;
+    const landing=phone?Math.round(base.width*.74):Math.min(base.width-38,g.duck.x+106);
+    g.umbrella={x:landing,y:g.duck.y-(phone?42:57)};
+    if(phone){
+     const screen=window.visualViewport;
+     const top=window.scrollY,to=phoneIntroScroll(pageTop+g.duck.y,top,screen?.height??window.innerHeight,screen?.offsetTop??0);
+     if(to-top>=2)intro={from:top,to,at:null,lastY:top};
+    }
     const from=trigger?.current?.getBoundingClientRect();
     if(from&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
      g.dropping=true;
@@ -71,6 +78,17 @@ export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
   measure();const observer=new ResizeObserver(measure);observer.observe(list.current);observer.observe(page.current);
   const tick=now=>{
    const dt=Math.min(.05,(now-(last||now))/1000);last=now;const g=game.current;
+   if(intro){
+    // Cancel the opening camera as soon as the player acts or scrolls manually.
+    if(g.phase!=='idle'||Math.abs(window.scrollY-intro.lastY)>6)intro=null;
+    else{
+     intro.at??=now;
+     const p=calm.matches?1:Math.min(1,(now-intro.at)/620);
+     const eased=p*p*(3-2*p),y=Math.round(intro.from+(intro.to-intro.from)*eased);
+     if(y!==intro.lastY){window.scrollTo({top:y,left:0,behavior:'instant'});intro.lastY=window.scrollY;}
+     if(p===1)intro=null;
+    }
+   }
    if(g.phase==='walking'&&g.duck&&g.umbrella){
     if(g.drag&&!g.guided){const y=g.drag.clientY;let delta=y>window.innerHeight-80?8:y<70?-8:0;if(delta){window.scrollBy(0,delta);const b=page.current.getBoundingClientRect();place(g.drag.clientX-b.left-g.drag.dx,g.drag.clientY-b.top-g.drag.dy);}}
     const target=g.points[g.index],straightDown=isStraightDown(g.duck,target),covered=g.guided?Math.abs(g.duck.x-g.umbrella.x)<=phoneCanopyReach:isDuckCovered(g.duck,g.umbrella,target);
@@ -111,7 +129,7 @@ export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
   <aside className={'journey-hud'+(phase==='thanks'?' journey-hud-happy':'')} aria-label="Duckling adventure instructions">
    <span className="journey-hud-badge" aria-hidden="true"><Duck/></span>
    <div className="journey-hud-copy"><strong>{phase==='thanks'?'Home again!':'Duckling adventure'}</strong>
-    <p role="status">{phase==='thanks'?'The duckling made it back to its family! Sunny forest unlocked.':laneWidth>0&&laneWidth<=700?(phase==='idle'?'Slide the umbrella over the duckling.':'Keep the umbrella over him as he turns.'):phase==='idle'?'Drag the umbrella, or use the arrow keys to guide him.':downhill?'Going down? Keep the umbrella above him.':moving?'Keep the umbrella close when he turns.':'The duckling is waiting for cover.'}</p>
+    <p role="status">{phase==='thanks'?'The duckling made it back to its family! Sunny forest unlocked.':laneWidth>0&&laneWidth<=700?(phase==='idle'?'Slide the umbrella over the duck.':'Keep the umbrella over him as he turns.'):phase==='idle'?'Drag the umbrella, or use the arrow keys to guide him.':downhill?'Going down? Keep the umbrella above him.':moving?'Keep the umbrella close when he turns.':'The duckling is waiting for cover.'}</p>
    </div>
    <button type="button" onClick={onDismiss} aria-label="Close duckling adventure">×</button>
    {phase!=='thanks'&&laneWidth>40&&<label className="journey-phone-steering">
