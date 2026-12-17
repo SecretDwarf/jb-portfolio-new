@@ -85,3 +85,101 @@
 .duck-rain p{color:var(--quiet);font-size:12px;margin:8px 0 0;text-align:center}
 .duck-speech{position:absolute;right:5%;top:13px;max-width:45%;background:var(--surface);border:1px solid var(--accent);padding:8px;color:var(--fg);font-size:12px;pointer-events:none;z-index:2}
 @media(max-width:700px){.modern-shell .duck-umbrella{width:80px}.duck-field{height:150px}}
+
+/* Original custom JB mark: crop only its transparent padding. */
+.modern-shell .modern-brand,.modern-shell .footer-logo{display:inline-flex;align-items:center;justify-content:center}
+.modern-shell .modern-brand{width:52px;height:52px;overflow:hidden}
+.jb-logo{width:100%;height:100%;object-fit:contain;transform:scale(1.48);filter:none}
+.modern-dark .jb-logo{filter:invert(1)}
+.modern-footer .footer-logo{gap:6px;justify-content:flex-start}
+.footer-logo .jb-logo{width:28px;height:28px}
+.style-arcade .modern-brand{background:#1589ff;border:2px solid var(--accent);width:58px;height:58px}
+.style-arcade .modern-brand .jb-logo{filter:none}
+
+/* Editorial checker composition: four alternating, flush editorial tiles. */
+.style-minimal .modern-home{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-items:stretch;align-content:start;padding:34px 36px 54px}
+.style-minimal .modern-home>section,.style-minimal .modern-home>.modern-aside{min-height:clamp(290px,38vw,500px);padding:clamp(24px,4vw,56px);border:0;display:flex;flex-direction:column;justify-content:center;max-width:none;min-width:0;grid-column:auto}
+.style-minimal .modern-hero,.style-minimal .modern-feature{background:var(--surface)}
+.style-minimal .modern-home>.modern-aside,.style-minimal .modern-home>.modern-about{background:#e5e9e9}
+.style-minimal.modern-dark .modern-home>.modern-aside,.style-minimal.modern-dark .modern-home>.modern-about{background:#263743}
+.style-minimal .modern-home .modern-hero h1{font-size:clamp(50px,7.7vw,104px);margin:16px 0 20px;line-height:.9}
+.style-minimal .modern-home .modern-intro{font-size:clamp(15px,1.65vw,20px);margin:0}
+.style-minimal .modern-home .modern-actions{margin-top:22px}
+.style-minimal .modern-home .modern-about h2,.style-minimal .modern-home .modern-feature h2{font-family:Georgia,serif;font-size:clamp(26px,3vw,42px);font-weight:500;margin:12px 0}
+.style-minimal .modern-home .modern-about p,.style-minimal .modern-feature p{max-width:400px;line-height:1.65}
+.modern-feature{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border-top:1px solid var(--line);padding:24px 0}
+.modern-feature h2{margin:12px 0 4px}.modern-feature p:not(.modern-kicker){color:var(--quiet);margin:8px 0 24px}
+.style-minimal .modern-home .modern-aside dl{width:100%}
+.style-minimal .modern-projects{gap:0;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line)}
+.style-minimal .modern-projects article{border:0;border-radius:0;min-height:230px}
+.style-minimal .modern-projects article:nth-child(4n+2),.style-minimal .modern-projects article:nth-child(4n+5){background:#e5e9e9}
+.style-minimal.modern-dark .modern-projects article:nth-child(4n+2),.style-minimal.modern-dark .modern-projects article:nth-child(4n+5){background:#263743}
+
+/* Classic arcade: centered name, blue pixel rain behind the page, and square 8-bit frames. */
+.style-arcade{--bg:#f1f7ff;--surface:#e1eeff;--fg:#12365d;--quiet:#365d86;--line:#94b6dc;--accent:#1067c5;--solid:#147cde;--solid-fg:#fff}
+.style-arcade.modern-dark{--bg:#000;--surface:#071323;--fg:#b9dcff;--quiet:#8db9e2;--line:#19558e;--accent:#1589ff;--solid:#1589ff;--solid-fg:#000}
+.style-arcade .modern-nav{position:relative;z-index:5;border-bottom:2px solid var(--accent);padding-block:13px;background:var(--bg)}
+.style-arcade .modern-nav nav a{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--accent);padding:10px 0}
+.style-arcade .modern-home{grid-template-columns:repeat(2,minmax(0,1fr));gap:50px;align-items:start;padding-top:38px}
+.style-arcade .modern-home .modern-hero{grid-column:1/-1;justify-self:center;text-align:center;max-width:820px;display:flex;flex-direction:column;align-items:center;min-height:490px;justify-content:center;background:transparent}
+.style-arcade .modern-hero h1{font-family:"Press Start 2P",monospace;text-transform:uppercase;font-size:clamp(38px,7.1vw,94px);color:var(--accent);line-height:1.5;margin:24px 0 12px;letter-spacing:-.045em}
+.style-arcade .modern-hero .modern-dot{display:none}
+.style-arcade .arcade-type{font-family:"Press Start 2P",monospace;color:var(--accent);font-size:clamp(11px,2vw,22px);line-height:1.7;min-height:2em;display:block}
+.style-arcade .modern-hero .modern-intro{max-width:640px;color:var(--fg);background:color-mix(in srgb,var(--bg) 75%,transparent);font-size:16px;margin:12px 0 10px;padding:8px}
+.style-arcade .modern-hero .modern-kicker{color:var(--accent)}
+.style-arcade .modern-hero .modern-actions{justify-content:center;gap:28px;border-top:3px solid var(--accent);padding-top:25px;margin-top:10px}
+.style-arcade .modern-primary,.style-arcade .modern-secondary{border:2px solid var(--accent);border-radius:0;box-shadow:4px 4px 0 var(--bg),7px 7px 0 var(--accent);font-family:"Press Start 2P",monospace;font-size:9px;line-height:1.65}
+.style-arcade .modern-aside,.style-arcade .modern-about,.style-arcade .modern-feature{grid-column:auto;max-width:none;background:color-mix(in srgb,var(--bg) 84%,transparent);border:2px solid var(--accent);padding:22px;align-self:stretch}
+.style-arcade .modern-feature{grid-column:1/-1}
+.style-arcade .arcade-rain{position:fixed;opacity:.75;inset:0;z-index:-1;overflow:hidden}
+.style-arcade .modern-home{isolation:isolate}
+.style-arcade .modern-projects article{border:2px solid var(--accent);background:var(--surface);border-radius:0;box-shadow:4px 4px 0 var(--accent)}
+.style-arcade .modern-page h1,.style-arcade .modern-page h2{color:var(--accent)}
+.style-arcade .modern-resume-page{position:relative;isolation:isolate}
+.style-arcade .modern-resume-page>h1,.style-arcade .modern-resume-page>.modern-actions{position:relative;width:fit-content;background:var(--bg);padding:10px}
+.style-arcade .modern-resume>div,.style-arcade .modern-resume>aside{background:color-mix(in srgb,var(--bg) 88%,transparent);border:2px solid var(--accent);padding:24px}
+.resume-background{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(to right,color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px);background-size:18px 18px}
+.resume-background canvas{position:absolute;inset:0;width:100%;height:100%;background:transparent;z-index:0;opacity:.8}
+.modern-shell .resume-fly{position:fixed;z-index:3;animation:resume-fly-background 9s linear infinite}
+@keyframes resume-fly-background{0%,100%{left:50%;top:52%}20%{left:25%;top:22%}40%{left:75%;top:26%}60%{left:75%;top:80%}80%{left:25%;top:78%}}
+.resume-fly-caught{position:fixed;left:auto;top:auto;bottom:20px;right:20px;transform:none;z-index:3;pointer-events:auto;display:flex;align-items:center;gap:10px}
+.resume-fly-caught button{background:var(--surface);border:1px solid var(--accent);padding:8px}
+.modern-shell .resume-fly:focus-visible{animation-play-state:paused}
+
+/* Contact feedback is shown only for an acknowledged successful send. */
+.contact-game .snake-launch{display:flex;align-items:center;gap:9px}
+.modern-contact article .snake-launch svg{width:22px;height:22px;margin:0;color:inherit}
+.contact-game .snake-launch:disabled{opacity:.45;cursor:wait}
+.parchment-receipt{position:relative;padding:8px 4px;width:100%;isolation:isolate}
+.receipt-paper{background:#f4e3be;color:#584124;border:1px solid #b79a60;border-radius:2px 6px 6px 2px;padding:24px 38px 24px 22px;box-shadow:0 4px 16px #47371930,inset 0 0 22px #a7783438;transform-origin:left center;animation:unroll-paper .65s ease-out}
+.receipt-paper strong{font-family:Georgia,serif;font-style:italic;font-size:28px}
+.modern-shell .receipt-paper p{color:#584124;margin:8px 0 0;font-family:Georgia,serif}
+.receipt-quill{position:absolute;right:3px;top:-4px;font-size:40px;z-index:1;transform:rotate(-20deg);animation:write-quill .9s ease-out}
+@keyframes unroll-paper{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes write-quill{from{transform:translateX(-85px) rotate(-24deg);opacity:.3}to{transform:translateX(0) rotate(-20deg);opacity:1}}
+.terminal-receipt{background:#07121d;color:#b9e8d5;padding:15px;width:100%;border:1px solid #315277;border-radius:3px}
+.modern-shell .terminal-receipt p,.terminal-receipt span{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#bae8d8;margin:4px 0}
+.terminal-receipt .terminal-ok{color:#7ce6a8}.terminal-prompt i{display:inline-block;background:#7ce6a8;width:8px;height:13px;animation:terminal-blink 1s steps(2) infinite}
+@keyframes terminal-blink{50%{opacity:0}}
+.arcade-receipt{border:2px solid var(--accent);padding:15px;color:var(--accent);width:100%}
+.arcade-receipt strong{font-family:"Press Start 2P",monospace;font-size:12px}
+.sneeke-thanks{background:#284b3d;border:1px solid #8ce0b5;padding:10px;color:#e6fff1;font-size:13px;margin:10px 0 0;text-align:center}
+@media(max-width:700px){
+ .style-minimal .modern-home{grid-template-columns:1fr;padding:20px}
+ .style-minimal .modern-home>section,.style-minimal .modern-home>.modern-aside{min-height:auto;padding:30px 24px}
+ .style-minimal .modern-home>.modern-about{background:var(--surface)}
+ .style-minimal .modern-home>.modern-feature{background:#e5e9e9}
+ .style-minimal.modern-dark .modern-home>.modern-about{background:var(--surface)}
+ .style-minimal.modern-dark .modern-home>.modern-feature{background:#263743}
+ .style-minimal .modern-projects{grid-template-columns:1fr}
+ .style-minimal .modern-projects article:nth-child(even){background:#e5e9e9}
+ .style-minimal .modern-projects article:nth-child(odd){background:var(--surface)}
+ .style-minimal.modern-dark .modern-projects article:nth-child(even){background:#263743}
+ .style-minimal.modern-dark .modern-projects article:nth-child(odd){background:var(--surface)}
+ .style-arcade .modern-home{grid-template-columns:1fr;gap:30px}
+ .style-arcade .modern-home .modern-hero{min-height:400px}
+ .style-arcade .modern-hero h1{font-size:clamp(34px,10vw,60px)}
+ .style-arcade .modern-nav nav{gap:17px}
+ .style-arcade .modern-nav nav a{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.modern-shell .resume-fly{animation:none;top:50%;left:50%}.receipt-paper,.receipt-quill,.terminal-prompt i{animation:none}}
