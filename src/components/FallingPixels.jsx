@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 
 // Blue-rain adaptation of the existing CodePen-inspired pixel waterfall.
-export default function FallingPixels({dark=false}) {
+export default function FallingPixels({dark=false,ambientOnly=false}) {
  const canvasRef = useRef(null), darkMode=useRef(dark);
  darkMode.current=dark;
  useEffect(()=>{
@@ -73,8 +73,9 @@ export default function FallingPixels({dark=false}) {
    const step=Math.min(2,(now-(last||now))/16.667);last=now;
    context.clearRect(0,0,width,height);
    if(reduced.matches){particles.length=0;frame=requestAnimationFrame(animate);return;}
-   if(now-pointerAt>1300&&now-autoAt>1000){px=range(0,width);py=range(0,height*.65);autoAt=now;}
-   trailBudget+=step*3;rainBudget+=step*.8;
+   if(!ambientOnly&&now-pointerAt>1300&&now-autoAt>1000){px=range(0,width);py=range(0,height*.65);autoAt=now;}
+   if(!ambientOnly)trailBudget+=step*3;
+   rainBudget+=step*(ambientOnly?1.8:.8);
    while(trailBudget>=1){emit(px,py);trailBudget--;}
    while(rainBudget>=1){emit(range(0,width),range(0,height*.7));rainBudget--;}
    for(let i=particles.length-1;i>=0;i--){
@@ -86,15 +87,15 @@ export default function FallingPixels({dark=false}) {
   }
   const listeners={pointermove:move,pointerdown:press,touchstart:touchStart,touchmove:touchMove,touchend:touchEnd,touchcancel:touchEnd};
   resize();frame=requestAnimationFrame(animate);
-  for(const [type,handler] of Object.entries(listeners))window.addEventListener(type,handler,{passive:true});
+  if(!ambientOnly)for(const [type,handler] of Object.entries(listeners))window.addEventListener(type,handler,{passive:true});
   window.addEventListener('resize',resize);
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
   observer?.observe(canvas.parentElement);
   return()=>{
    cancelAnimationFrame(frame);observer?.disconnect();
-   for(const [type,handler] of Object.entries(listeners))window.removeEventListener(type,handler);
+   if(!ambientOnly)for(const [type,handler] of Object.entries(listeners))window.removeEventListener(type,handler);
    window.removeEventListener('resize',resize);
   };
- },[]);
- return <canvas ref={canvasRef} aria-hidden="true" data-rain-theme={dark?'night':'day'}/>;
+ },[ambientOnly]);
+ return <canvas ref={canvasRef} aria-hidden="true" data-rain-theme={dark?'night':'day'} data-rain-pattern={ambientOnly?'ambient':'interactive'}/>;
 }
