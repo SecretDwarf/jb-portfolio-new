@@ -399,3 +399,23 @@
 .style-minimal .modern-home .modern-actions a{padding:12px 14px}
 @media(max-width:700px){.modern-toggles button.theme-switch{width:64px;height:34px}.theme-switch .theme-switch-thumb{width:26px;height:26px}.theme-switch[aria-checked="true"] .theme-switch-thumb{transform:translateX(30px)}.theme-switch .theme-switch-day,.theme-switch .theme-switch-night{width:26px;height:26px}}
 @media(prefers-reduced-motion:reduce){.theme-switch .theme-switch-thumb{transition:none}}
+
+
+/* Clickable preview of the three portfolio presentations. */
+.site-preview .site-preview-options{display:grid;gap:7px;width:100%;max-width:480px}
+.modern-shell .site-preview-option{display:grid;grid-template-columns:26px minmax(0,1fr) 16px;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:transparent;padding:11px 12px;border-radius:5px;width:100%;min-height:56px}
+.site-preview-option svg{width:23px;height:23px;color:var(--quiet)}
+.site-preview-option strong{display:block;font-size:14px;font-weight:650;line-height:1.4}
+.site-preview-option small{display:block;color:var(--quiet);font-size:12px;line-height:1.45;margin-top:2px}
+.site-preview-option .site-preview-arrow{font-size:13px;color:var(--accent)}
+.modern-shell .site-preview-option:hover,.modern-shell .site-preview-option[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--surface) 94%,var(--accent))}
+.site-preview-option[aria-pressed="true"] svg{color:var(--accent)}
+.style-arcade .site-preview-option{border-radius:0}
+.style-arcade .site-preview-options{max-width:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+.style-studio .site-preview-option,.style-studio .site-preview-option :is(strong,small){font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.studio-breadcrumb{flex-wrap:wrap;min-height:35px;gap:5px}
+.studio-breadcrumb .studio-path-about{color:var(--quiet)}
+.studio-breadcrumb .studio-path-keyword{color:var(--accent);font-weight:600;animation:studio-path-enter .38s ease both}
+@keyframes studio-path-enter{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.style-arcade .site-preview-options{grid-template-columns:1fr}.studio-breadcrumb{gap:4px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.studio-breadcrumb .studio-path-keyword{animation:none}}
