@@ -66,3 +66,13 @@ export function phoneIntroScroll(duckPageY,currentScroll,visibleHeight,visibleOf
  // Leave the lower part of the visual viewport free for browser chrome and steering.
  return Math.max(allowBack?0:currentScroll,duckPageY-visibleOffset-visibleHeight*.43);
 }
+
+export function ducklingBehind(points,gap=21){
+ if(!points.length)return null;
+ for(let i=points.length-1;i>0;i--){
+  const a=points[i],b=points[i-1],length=Math.hypot(a.x-b.x,a.y-b.y);
+  if(length>=gap&&length>0)return {x:a.x+(b.x-a.x)*gap/length,y:a.y+(b.y-a.y)*gap/length};
+  gap-=length;
+ }
+ return points[0];
+}

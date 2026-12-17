@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {flushSync} from 'react-dom';
-import {isDuckCovered,isStraightDown,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll} from './duckTrail.mjs';
+import {isDuckCovered,isStraightDown,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll,ducklingBehind} from './duckTrail.mjs';
 import FallingPixels from './FallingPixels';
 
 const speed=155;
@@ -28,9 +28,9 @@ function PixelHouse(){return <svg className="journey-house" viewBox="0 0 112 76"
  <path d="M12 59h5v4h-5zm-2 4h9v3h-9zm87-5h5v4h-5zm-2 4h9v3h-9z" fill="#c58472"/>
  </svg>}
 function Duck({adult=false}){return <svg className={adult?'journey-adult':undefined} viewBox="0 0 40 34" aria-hidden="true" shapeRendering="crispEdges"><path d="M4 18h7v-4h15v-4h11v21H8V25H4Z" fill={adult?'#f2b74a':'#f8cf62'}/><path d="M24 2h12v4h3v13H23V6h1Z" fill="#ffe58a"/><path d="M36 11h4v6h-4Z" fill="#d78336"/><path d="M32 7h3v3h-3Z" fill="#273a48"/><path d="M12 19h15v7H12Z" fill="#e9ad45"/><path className="duck-feet" d="M13 31h7v3h-7Zm12 0h7v3h-7Z" fill="#c47a35"/></svg>}
-export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,trigger,replay=false}){
- const [phase,setPhase]=useState('idle'),[moving,setMoving]=useState(false),[pos,setPos]=useState(null),[umbrella,setUmbrella]=useState(null),[finish,setFinish]=useState(null),[downhill,setDownhill]=useState(false),[drop,setDrop]=useState(null),[laneWidth,setLaneWidth]=useState(0),[facingLeft,setFacingLeft]=useState(false);
- const game=useRef({points:[],index:1,duck:null,umbrella:null,phase:'idle',drag:null,moving:false,downhill:false,umbrellaHover:false,dropping:false,guided:false,facingLeft:false}),button=useRef(null),happy=useRef(onHappy);happy.current=onHappy;
+export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,trigger,replay=false,pair=false,rewardMessage}){
+ const [phase,setPhase]=useState('idle'),[moving,setMoving]=useState(false),[pos,setPos]=useState(null),[umbrella,setUmbrella]=useState(null),[finish,setFinish]=useState(null),[downhill,setDownhill]=useState(false),[drop,setDrop]=useState(null),[laneWidth,setLaneWidth]=useState(0),[facingLeft,setFacingLeft]=useState(false),[follower,setFollower]=useState(null);
+ const game=useRef({points:[],index:1,duck:null,umbrella:null,phase:'idle',drag:null,moving:false,downhill:false,umbrellaHover:false,dropping:false,guided:false,facingLeft:false,track:[]}),button=useRef(null),happy=useRef(onHappy);happy.current=onHappy;
  const endDrop=()=>{game.current.dropping=false;setDrop(null);};
  const getWeather=()=>({umbrella:game.current.dropping?null:game.current.umbrella,suppressCursor:game.current.umbrellaHover||!!game.current.drag||game.current.dropping});
  const changePhase=p=>{game.current.phase=p;setPhase(p);};
@@ -57,6 +57,7 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
    setLaneWidth(Math.round(base.width));g.points=points;g.index=Math.min(g.index,points.length-1);
    if(initial){
     g.duck=points[0];
+    if(pair){g.track=[{x:Math.max(13,g.duck.x-21),y:g.duck.y},g.duck];setFollower(g.track[0]);}
     const phone=window.matchMedia('(max-width:700px)').matches;
     const landing=phone?Math.round(base.width*.74):Math.min(base.width-38,g.duck.x+106);
     g.umbrella={x:landing,y:g.duck.y-(phone?42:57)};
@@ -106,7 +107,7 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
      if(Math.abs(dx)>.8&&g.facingLeft!==(dx<0)){g.facingLeft=dx<0;setFacingLeft(g.facingLeft);}
      if(d>0){
       g.duck={x:g.duck.x+dx*step/d,y:g.duck.y+(target.y-g.duck.y)*step/d};
-      const updateSprites=()=>{setPos(g.duck);if(g.guided)place(g.umbrella.x,g.duck.y-phoneCanopyHeight);};
+      const updateSprites=()=>{setPos(g.duck);if(pair){g.track.push(g.duck);if(g.track.length>90)g.track.shift();setFollower(ducklingBehind(g.track));}if(g.guided)place(g.umbrella.x,g.duck.y-phoneCanopyHeight);};
       const before=window.scrollY,duckY=pageTop+g.duck.y-before;
       const follow=calm.matches?0:phoneFollowDelta(duckY,document.documentElement.clientHeight,dt);
       // Retain subpixel travel and keep a desktop drag anchored in page coordinates.
@@ -133,12 +134,13 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
  return <div className={'duck-journey '+(phase==='thanks'?'journey-happy':'')} aria-label="Duckling adventure">
   {phase!=='thanks'&&<div className="journey-rain" aria-hidden="true"><FallingPixels dark={dark} ambientOnly getWeather={getWeather}/></div>}
   <div className="journey-family" style={at(finish)} role="img" aria-label="Duckling family waiting in a home between two trees"><PixelHouse/><Duck adult/><Duck/><Duck adult/></div>
-  <div className={'journey-duck'+(moving&&phase==='walking'?' duck-walking':'')+(facingLeft?' duck-facing-left':'')} style={at(pos)} aria-hidden="true"><Duck/>{phase==='thanks'&&<span className="journey-thanks">Thank you! ♡</span>}</div>
+  <div className={'journey-duck'+(moving&&phase==='walking'?' duck-walking':'')+(facingLeft?' duck-facing-left':'')} style={at(pos)} aria-hidden="true"><Duck adult={pair}/>{phase==='thanks'&&<span className="journey-thanks">Thank you! ♡</span>}</div>
+  {pair&&follower&&<div className={'journey-duck journey-duckling-follower'+(moving&&phase==='walking'?' duck-walking':'')+(facingLeft?' duck-facing-left':'')} style={at(follower)} aria-hidden="true"><Duck/></div>}
   {phase!=='thanks'&&<button ref={button} type="button" className={'journey-umbrella'+(drop?' umbrella-dropping':'')} aria-label="Drag umbrella or use arrow keys to keep the duckling dry" style={{...at(umbrella),'--drop-x':(drop?.x||0)+'px','--drop-y':(drop?.y||0)+'px'}} onAnimationEnd={endDrop} onPointerEnter={()=>{game.current.umbrellaHover=true;}} onPointerLeave={()=>{game.current.umbrellaHover=false;}} onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onKeyDown={key} onClick={e=>{if(e.detail===0)start();}}><svg viewBox="0 0 88 76" aria-hidden="true" shapeRendering="crispEdges"><path d="M2 34h7V25h10V15h15V8h20v7h15v10h10v9h7v7H2Z" fill="#2f78ce"/><path d="M19 25h14V15h20v10h16v9H19Z" fill="#79b8fa"/><path d="M42 41h4v28h12v-9h5v13H42Z" fill="#3e6690"/></svg></button>}
   <aside className={'journey-hud'+(phase==='thanks'?' journey-hud-happy':'')} aria-label="Duckling adventure instructions">
    <span className="journey-hud-badge" aria-hidden="true"><Duck/></span>
    <div className="journey-hud-copy"><strong>{phase==='thanks'?'Home again!':'Duckling adventure'}</strong>
-    <p role="status">{phase==='thanks'?'The duckling made it back to its family! Sunny forest unlocked.':laneWidth>0&&laneWidth<=700?(phase==='idle'?'Slide the umbrella over the duck.':'Keep the umbrella over him as he turns.'):phase==='idle'?'Drag the umbrella, or use the arrow keys to guide him.':downhill?'Going down? Keep the umbrella above him.':moving?'Keep the umbrella close when he turns.':'The duckling is waiting for cover.'}</p>
+    <p role="status">{phase==='thanks'?rewardMessage||'The duckling made it back to its family!':laneWidth>0&&laneWidth<=700?(phase==='idle'?'Slide the umbrella over the duck.':'Keep the umbrella over him as he turns.'):phase==='idle'?'Drag the umbrella, or use the arrow keys to guide him.':downhill?'Going down? Keep the umbrella above him.':moving?'Keep the umbrella close when he turns.':'The duckling is waiting for cover.'}</p>
    </div>
    {phase==='thanks'&&<button className="journey-replay-button" type="button" onClick={onReplay} aria-label="Replay from the beginning">Replay</button>}
    <button type="button" onClick={onDismiss} aria-label="Close duckling adventure">×</button>
