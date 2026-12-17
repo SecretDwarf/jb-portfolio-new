@@ -506,3 +506,5 @@
 .modern-shell .journey-hud p{font-size:13px;line-height:1.4;color:var(--fg);margin:0}
 .journey-hud button{font-size:23px;background:transparent;border:0;color:var(--fg);min-width:35px;min-height:35px}
 @media(prefers-reduced-motion:reduce){.journey-rain,.duck-walking svg{animation:none}}
+/* The journey lives on the home page, leaving Projects a quiet gallery. */
+.modern-shell.style-arcade .modern-home.journey-active{padding-bottom:145px;row-gap:54px}
