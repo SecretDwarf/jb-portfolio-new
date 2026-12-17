@@ -859,3 +859,12 @@
  28%{transform:translate3d(69vw,8vh,0);opacity:.82}
  39%,100%{transform:translate3d(106vw,14vh,0);opacity:0}
 }
+
+.journey-duckling-follower{z-index:1}
+.journey-duck.journey-duckling-follower .duckling-umbrella{
+ position:absolute;left:50%;bottom:62%;width:25px;height:20px;transform:translateX(-50%);
+ scale:1;filter:drop-shadow(0 1px 1px #19334f42);
+}
+.duck-walking.journey-duckling-follower .duckling-umbrella{animation:none}
+.journey-happy .journey-duckling-follower>svg{animation:duck-goodbye 1.15s .72s ease-in both}
+@media(prefers-reduced-motion:reduce){.journey-happy .journey-duckling-follower>svg{animation:none}}

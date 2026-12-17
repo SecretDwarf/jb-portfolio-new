@@ -83,3 +83,22 @@ export function desktopCanopyGap(viewWidth){
 export function shouldFollowDownhill(pointerType,viewWidth,duck,target){
  return viewWidth>700&&(pointerType==='mouse'||pointerType==='pen')&&!!duck&&isStraightDown(duck,target);
 }
+
+export function duckTrainBehind(points,count,spacing=22){
+ if(points.length<2||!Number.isFinite(count)||!(spacing>0))return [];
+ // Leave the rest of the flock at the start until there is space along the route.
+ const max=Math.min(12,Math.max(0,Math.floor(count))),train=[];
+ let travelled=0,nextSlot=spacing;
+ for(let i=points.length-1;i>0&&train.length<max;i--){
+  const a=points[i],b=points[i-1],length=Math.hypot(b.x-a.x,b.y-a.y);
+  if(!length)continue;
+  while(train.length<max&&nextSlot<=travelled+length+1e-7){
+   const part=Math.min(1,(nextSlot-travelled)/length);
+   train.push({x:a.x+(b.x-a.x)*part,y:a.y+(b.y-a.y)*part});
+   nextSlot+=spacing;
+  }
+  travelled+=length;
+ }
+ if(!train.length&&max&&travelled>0)train.push(points[0]);
+ return train;
+}
