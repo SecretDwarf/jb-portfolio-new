@@ -385,3 +385,17 @@
 @media(prefers-reduced-motion:reduce){.checker-outline span,.modern-projects article,.modern-projects .project-card-main,.modern-projects .modern-project-links{transition:none!important;animation:none!important;opacity:1!important;transform:none!important}}
 
 .modern-contact.contact-quiet{grid-template-columns:minmax(0,680px)}
+
+
+/* Accessible day/night switch with a sliding thumb, independent of layout. */
+.modern-toggles button.theme-switch{width:72px;height:38px;padding:3px;display:flex;position:relative;align-items:center;justify-content:space-between;flex-shrink:0;border-radius:99px;background:var(--surface)}
+.theme-switch .theme-switch-day,.theme-switch .theme-switch-night{width:31px;height:30px;display:grid;place-items:center;z-index:2;pointer-events:none;color:var(--quiet)}
+.modern-toggles .theme-switch svg{width:17px;height:17px}
+.theme-switch .theme-switch-thumb{position:absolute;left:3px;top:3px;width:30px;height:30px;border-radius:50%;background:var(--solid);transition:transform .25s ease;pointer-events:none;z-index:1}
+.theme-switch[aria-checked="true"] .theme-switch-thumb{transform:translateX(34px)}
+.theme-switch[aria-checked="false"] .theme-switch-day,.theme-switch[aria-checked="true"] .theme-switch-night{color:var(--solid-fg)}
+.modern-toggles{align-items:center}
+.style-minimal .modern-home .modern-actions{gap:9px}
+.style-minimal .modern-home .modern-actions a{padding:12px 14px}
+@media(max-width:700px){.modern-toggles button.theme-switch{width:64px;height:34px}.theme-switch .theme-switch-thumb{width:26px;height:26px}.theme-switch[aria-checked="true"] .theme-switch-thumb{transform:translateX(30px)}.theme-switch .theme-switch-day,.theme-switch .theme-switch-night{width:26px;height:26px}}
+@media(prefers-reduced-motion:reduce){.theme-switch .theme-switch-thumb{transition:none}}
