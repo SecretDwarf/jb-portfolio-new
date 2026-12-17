@@ -10,17 +10,24 @@ export function Sneeke({onClose,thanks=false,arcade=false}) {
   useEffect(()=>{if(game.status==='ready')next.current='right';},[game.status,game.level]);
   const toggle=()=>{setGame(g=>{if(g.status==='over'){next.current='right';return {...start(),status:'playing'};}return {...g,status:g.status==='playing'?'paused':'playing'};});};
   function turn(dir){next.current=dir;if(game.status==='ready')setGame(g=>({...g,status:'playing'}));}
+  const reset=()=>{next.current='right';setGame(start());};
+  const actionLabel=game.status==='playing'?'Pause':game.status==='paused'?'Resume':game.status==='over'?'Restart':'Play';
+  const directionButton=(dir,arrow)=><button key={dir} className={'dpad-'+dir} type="button" aria-label={'Move '+dir} onPointerDown={()=>turn(dir)} onClick={()=>turn(dir)}>{arrow}</button>;
   const keyDown=e=>{const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'}[e.key];if(d){e.preventDefault();turn(d);}else if(e.code==='Space'&&e.target===board.current){e.preventDefault();toggle();}};
   const occupied=new Set(game.body.map(([x,y])=>y*SIZE+x));
-  return <dialog ref={dialog} className={'sneeke-dialog'+(arcade?' sneeke-console':'')} onCancel={e=>{e.preventDefault();onClose();}} aria-labelledby="sneeke-title">
+  return <dialog ref={dialog} className={'sneeke-dialog'+(arcade?' sneeke-console':'')} onCancel={e=>{e.preventDefault();onClose();}} onKeyDown={keyDown} aria-labelledby="sneeke-title">
     <header className="sneeke-head"><div><h2 id="sneeke-title">Sneeke</h2><p>Maze arcade · HackUSU 2023</p></div><button type="button" className="game-close" onClick={onClose} aria-label="Close game">×</button></header>
     {thanks&&<div className="sneeke-thanks" role="status"><strong>Thank you!</strong> Your message was sent. Enjoy a game while you wait.</div>}
     <div className="game-screen"><div className="game-stats"><b>Score {game.total}</b><b>Level {game.level}</b><b>Best {best}</b></div>
-    <div className="game-board" role="application" tabIndex={0} ref={board} onKeyDown={keyDown} aria-label="Sneeke game board; arrow keys or WASD to steer, space to pause">
+    <div className="game-board" role="application" tabIndex={0} ref={board} aria-label="Sneeke game board; arrow keys or WASD to steer, space to pause">
       {game.grid.flatMap((row,y)=>row.map((open,x)=>{const i=y*SIZE+x;const head=game.body[0][0]===x&&game.body[0][1]===y;const fruit=game.fruit?.[0]===x&&game.fruit?.[1]===y;return <div key={i} className={head?'game-head':occupied.has(i)?'game-snake':fruit?'game-fruit':open?'game-floor':'game-wall'}/>;}))}
       {game.status!=='playing'&&<div className="game-overlay"><strong>{game.status==='over'?'Game over':game.status==='paused'?'Paused':game.level>1?'Level '+game.level:'Ready to play?'}</strong><button onClick={()=>{toggle();board.current.focus();}}>{game.status==='over'?'Play again':game.status==='paused'?'Resume':'Start'}</button></div>}
     </div></div>
-    <div className="game-controls"><button aria-label="Move up" onClick={()=>turn('up')}>↑</button><div><button aria-label="Move left" onClick={()=>turn('left')}>←</button><button aria-label="Move down" onClick={()=>turn('down')}>↓</button><button aria-label="Move right" onClick={()=>turn('right')}>→</button></div><button onClick={()=>{toggle();board.current.focus();}}>{game.status==='playing'?'Pause':game.status==='over'?'Restart':'Play'}</button></div>
+    {arcade?<div className="console-controller">
+   <div className="console-dpad" role="group" aria-label="Directional pad">{directionButton('up','↑')}{directionButton('left','←')}<span className="dpad-center" aria-hidden="true"/>{directionButton('right','→')}{directionButton('down','↓')}</div>
+   <div className="console-actions" role="group" aria-label="Game actions"><div><button className="console-b" type="button" onClick={reset} aria-label="B — Reset game">B</button><span>Reset</span></div><div><button className="console-a" type="button" onClick={toggle} aria-label={'A — '+actionLabel}>A</button><span>{actionLabel}</span></div></div>
+   <div className="console-speaker" aria-hidden="true"/>
+  </div>:<div className="game-controls"><button aria-label="Move up" onClick={()=>turn('up')}>↑</button><div><button aria-label="Move left" onClick={()=>turn('left')}>←</button><button aria-label="Move down" onClick={()=>turn('down')}>↓</button><button aria-label="Move right" onClick={()=>turn('right')}>→</button></div><button onClick={()=>{toggle();board.current.focus();}}>{game.status==='playing'?'Pause':game.status==='over'?'Restart':'Play'}</button></div>}
     <p className="game-help">Stay on the dark corridors and collect fruit. Use the arrows, WASD, or the on-screen controls. The maze changes each level.</p>
     <p className="game-credit">Browser adaptation of the original Python game by Jacob Briggs and Warren Hewlett. <a href="https://github.com/SecretDwarf/sneeke" target="_blank" rel="noreferrer">Original source ↗</a></p>
   </dialog>;
