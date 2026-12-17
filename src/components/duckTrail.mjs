@@ -62,7 +62,7 @@ export function phoneFollowDelta(duckScreenY,viewHeight,dt){
  return Math.min(drift*(1-Math.exp(-4.4*dt)),155*dt);
 }
 
-export function phoneIntroScroll(duckPageY,currentScroll,visibleHeight,visibleOffset=0){
+export function phoneIntroScroll(duckPageY,currentScroll,visibleHeight,visibleOffset=0,allowBack=false){
  // Leave the lower part of the visual viewport free for browser chrome and steering.
- return Math.max(currentScroll,duckPageY-visibleOffset-visibleHeight*.43);
+ return Math.max(allowBack?0:currentScroll,duckPageY-visibleOffset-visibleHeight*.43);
 }

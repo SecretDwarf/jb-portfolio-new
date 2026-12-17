@@ -748,3 +748,13 @@
  .arcade-forest-sky,.arcade-forest-ridge,.arcade-forest-woodland,.arcade-forest .arcade-forest-silhouette{transform:none;will-change:auto}
  .arcade-forest-moon,.arcade-night-stars,.arcade-night-haze{transition:none}
 }
+
+.journey-hud.journey-hud-happy{grid-template-columns:40px minmax(0,1fr) auto 42px}
+.journey-hud .journey-replay-button{
+ padding:0 11px;font-size:.77rem;font-weight:750;min-height:44px;white-space:nowrap;
+ color:var(--accent);border-color:var(--accent);
+}
+@media(max-width:700px){
+ .journey-hud.journey-hud-happy{grid-template-columns:minmax(0,1fr) auto 44px}
+ .journey-hud .journey-replay-button{padding-inline:8px}
+}

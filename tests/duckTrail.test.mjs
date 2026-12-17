@@ -72,3 +72,9 @@ test('phone opening stages the duck inside the first gap, not at the edge',()=>{
  assert.ok(Math.abs((685-scroll-24)-275.2)<.001);
  assert.equal(phoneIntroScroll(200,145,640,0),145);
 });
+
+test('replay can frame the start from the end on both desktop and phone',()=>{
+ assert.equal(phoneIntroScroll(350,1000,700,0),1000);
+ assert.equal(phoneIntroScroll(350,1000,700,0,true),49);
+ assert.equal(phoneIntroScroll(200,1000,700,0,true),0);
+});

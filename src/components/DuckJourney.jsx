@@ -28,7 +28,7 @@ function PixelHouse(){return <svg className="journey-house" viewBox="0 0 112 76"
  <path d="M12 59h5v4h-5zm-2 4h9v3h-9zm87-5h5v4h-5zm-2 4h9v3h-9z" fill="#c58472"/>
  </svg>}
 function Duck({adult=false}){return <svg className={adult?'journey-adult':undefined} viewBox="0 0 40 34" aria-hidden="true" shapeRendering="crispEdges"><path d="M4 18h7v-4h15v-4h11v21H8V25H4Z" fill={adult?'#f2b74a':'#f8cf62'}/><path d="M24 2h12v4h3v13H23V6h1Z" fill="#ffe58a"/><path d="M36 11h4v6h-4Z" fill="#d78336"/><path d="M32 7h3v3h-3Z" fill="#273a48"/><path d="M12 19h15v7H12Z" fill="#e9ad45"/><path className="duck-feet" d="M13 31h7v3h-7Zm12 0h7v3h-7Z" fill="#c47a35"/></svg>}
-export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
+export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,trigger,replay=false}){
  const [phase,setPhase]=useState('idle'),[moving,setMoving]=useState(false),[pos,setPos]=useState(null),[umbrella,setUmbrella]=useState(null),[finish,setFinish]=useState(null),[downhill,setDownhill]=useState(false),[drop,setDrop]=useState(null),[laneWidth,setLaneWidth]=useState(0),[facingLeft,setFacingLeft]=useState(false);
  const game=useRef({points:[],index:1,duck:null,umbrella:null,phase:'idle',drag:null,moving:false,downhill:false,umbrellaHover:false,dropping:false,guided:false,facingLeft:false}),button=useRef(null),happy=useRef(onHappy);happy.current=onHappy;
  const endDrop=()=>{game.current.dropping=false;setDrop(null);};
@@ -60,10 +60,10 @@ export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
     const phone=window.matchMedia('(max-width:700px)').matches;
     const landing=phone?Math.round(base.width*.74):Math.min(base.width-38,g.duck.x+106);
     g.umbrella={x:landing,y:g.duck.y-(phone?42:57)};
-    if(phone){
+    if(phone||replay){
      const screen=window.visualViewport;
-     const top=window.scrollY,to=phoneIntroScroll(pageTop+g.duck.y,top,screen?.height??window.innerHeight,screen?.offsetTop??0);
-     if(to-top>=2)intro={from:top,to,at:null,lastY:top};
+     const top=window.scrollY,to=phoneIntroScroll(pageTop+g.duck.y,top,screen?.height??window.innerHeight,screen?.offsetTop??0,replay);
+     if(Math.abs(to-top)>=2)intro={from:top,to,at:null,lastY:top};
     }
     const from=trigger?.current?.getBoundingClientRect();
     if(from&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -90,24 +90,33 @@ export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
     }
    }
    if(g.phase==='walking'&&g.duck&&g.umbrella){
-    if(g.drag&&!g.guided){const y=g.drag.clientY;let delta=y>window.innerHeight-80?8:y<70?-8:0;if(delta){window.scrollBy(0,delta);const b=page.current.getBoundingClientRect();place(g.drag.clientX-b.left-g.drag.dx,g.drag.clientY-b.top-g.drag.dy);}}
-    const target=g.points[g.index],straightDown=isStraightDown(g.duck,target),covered=g.guided?Math.abs(g.duck.x-g.umbrella.x)<=phoneCanopyReach:isDuckCovered(g.duck,g.umbrella,target);
+    const target=g.points[g.index],straightDown=isStraightDown(g.duck,target);
+    let covered=g.guided?Math.abs(g.duck.x-g.umbrella.x)<=phoneCanopyReach:isDuckCovered(g.duck,g.umbrella,target);
+    if(!covered&&g.drag&&!g.guided){
+     const y=g.drag.clientY,dir=y>window.innerHeight-80?1:y<70?-1:0;
+     if(dir){
+      window.scrollBy({top:dir*240*dt,left:0,behavior:'instant'});
+      const b=page.current.getBoundingClientRect();place(g.drag.clientX-b.left-g.drag.dx,g.drag.clientY-b.top-g.drag.dy);
+      covered=isDuckCovered(g.duck,g.umbrella,target);
+     }
+    }
     if(g.downhill!==straightDown){g.downhill=straightDown;setDownhill(straightDown);}
     if(covered&&target){
      const dx=target.x-g.duck.x,d=dist(g.duck,target),step=Math.min((g.guided?110:speed)*dt,d);
      if(Math.abs(dx)>.8&&g.facingLeft!==(dx<0)){g.facingLeft=dx<0;setFacingLeft(g.facingLeft);}
      if(d>0){
       g.duck={x:g.duck.x+dx*step/d,y:g.duck.y+(target.y-g.duck.y)*step/d};
-      if(g.guided){
-       const updateSprites=()=>{setPos(g.duck);place(g.umbrella.x,g.duck.y-phoneCanopyHeight);};
-       const duckY=pageTop+g.duck.y-window.scrollY;
-       const follow=calm.matches?0:phoneFollowDelta(duckY,document.documentElement.clientHeight,dt);
-       // Keep subpixel travel, and paint the sprites in the same frame as scrolling.
-       scrollCarry=follow>0?scrollCarry+follow:0;
-       const scroll=Math.floor(scrollCarry);scrollCarry-=scroll;
-       if(scroll>0){flushSync(updateSprites);window.scrollBy({top:scroll,left:0,behavior:'instant'});}
-       else updateSprites();
-      }else setPos(g.duck);
+      const updateSprites=()=>{setPos(g.duck);if(g.guided)place(g.umbrella.x,g.duck.y-phoneCanopyHeight);};
+      const before=window.scrollY,duckY=pageTop+g.duck.y-before;
+      const follow=calm.matches?0:phoneFollowDelta(duckY,document.documentElement.clientHeight,dt);
+      // Retain subpixel travel and keep a desktop drag anchored in page coordinates.
+      scrollCarry=follow>0?scrollCarry+follow:0;
+      const scroll=Math.floor(scrollCarry);scrollCarry-=scroll;
+      if(scroll>0){
+       flushSync(updateSprites);
+       window.scrollBy({top:scroll,left:0,behavior:'instant'});
+       if(g.drag&&!g.guided)g.drag.dy+=window.scrollY-before;
+      }else updateSprites();
      }
      if(d<=step+.01){
       if(g.index===g.points.length-1){g.drag=null;changePhase('thanks');happy.current?.();}
@@ -131,6 +140,7 @@ export default function DuckJourney({page,list,onHappy,onDismiss,dark,trigger}){
    <div className="journey-hud-copy"><strong>{phase==='thanks'?'Home again!':'Duckling adventure'}</strong>
     <p role="status">{phase==='thanks'?'The duckling made it back to its family! Sunny forest unlocked.':laneWidth>0&&laneWidth<=700?(phase==='idle'?'Slide the umbrella over the duck.':'Keep the umbrella over him as he turns.'):phase==='idle'?'Drag the umbrella, or use the arrow keys to guide him.':downhill?'Going down? Keep the umbrella above him.':moving?'Keep the umbrella close when he turns.':'The duckling is waiting for cover.'}</p>
    </div>
+   {phase==='thanks'&&<button className="journey-replay-button" type="button" onClick={onReplay} aria-label="Replay from the beginning">Replay</button>}
    <button type="button" onClick={onDismiss} aria-label="Close duckling adventure">×</button>
    {phase!=='thanks'&&laneWidth>40&&<label className="journey-phone-steering">
     <span>Move umbrella</span><input type="range" min="18" max={laneWidth-18} step="1" value={Math.round(phoneCanopyX(umbrella.x,laneWidth))} onChange={e=>steer(Number(e.target.value),laneWidth)}/>
