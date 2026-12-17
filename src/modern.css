@@ -535,3 +535,11 @@
 /* A failed or delayed intersection observer must never leave a project invisible. */
 .modern-projects article.reveal-pending:not(.reveal-visible){opacity:1;transform:none}
 .project-private-source{font-size:12px;color:var(--quiet);font-weight:600}
+
+/* Keep the recruiting profile visible without adding a main-nav tab. */
+.portfolio-linkedin{display:inline-flex;align-items:center;gap:.38em;white-space:nowrap}
+.portfolio-linkedin svg{width:1em;height:1em;flex:none}
+.portfolio-social-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 18px}
+.portfolio-social-links a{padding:.34rem 0}
+.portfolio-social-links a:hover{text-decoration:underline;text-underline-offset:.18em}
+.modern-footer{align-items:center;gap:8px 16px;flex-wrap:wrap}
