@@ -550,3 +550,7 @@
 @media(max-width:375px){
  .modern-home .modern-hero .home-resume-actions{grid-template-columns:1fr;gap:3px}
 }
+
+/* Three evenly spaced tiles follow the top, right, and bottom edges. */
+.checker-outline span{transition:background-color .18s linear,opacity .18s linear}
+.checker-outline span.checker-moving{background:color-mix(in srgb,var(--accent) 62%,var(--surface));opacity:1}

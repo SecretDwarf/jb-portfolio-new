@@ -33,24 +33,27 @@ const skills=['JavaScript','TypeScript','React','Python','C#','C++','HTML & CSS'
 export function ControllerIcon(){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 7h10c3 0 4.2 3.5 4.7 7 .4 3-1.8 4.4-3.6 2.5l-2.2-2H8.1l-2.2 2c-1.8 1.9-4 .5-3.6-2.5C2.8 10.5 4 7 7 7Z"/><path d="M7.5 9.5v4m-2-2h4m7-.5h.01m2 2h.01"/></svg>;}
 function SunMoon({dark}){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{dark?<><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>:<path d="M21 13.5A9 9 0 0 1 10.5 3 9 9 0 1 0 21 13.5Z"/>}</svg>;}
 function CheckerOutline(){
- const [shape,setShape]=useState({cols:2,rows:2}),[step,setStep]=useState(0);
+ const [shape,setShape]=useState({cols:3,rows:3}),[step,setStep]=useState(0);
  const outline=React.useRef(null);
  useEffect(()=>{
   const el=outline.current;if(!el)return;
-  const size=()=>{const {width,height}=el.getBoundingClientRect();setShape({cols:Math.max(2,Math.round(width/16)),rows:Math.max(2,Math.round(height/16))});};
-  size();const observer=new ResizeObserver(size);observer.observe(el);return()=>observer.disconnect();
+  const size=()=>{const {width,height}=el.getBoundingClientRect();setShape({cols:Math.max(3,Math.round(width/16)),rows:Math.max(3,Math.round(height/16))});};
+  size();
+  if(!window.ResizeObserver){window.addEventListener('resize',size);return()=>window.removeEventListener('resize',size);}
+  const observer=new ResizeObserver(size);observer.observe(el);return()=>observer.disconnect();
  },[]);
  useEffect(()=>{
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let timer;const sync=()=>{clearInterval(timer);if(!motion.matches)timer=setInterval(()=>setStep(s=>s+1),900);};sync();motion.addEventListener('change',sync);return()=>{clearInterval(timer);motion.removeEventListener('change',sync);};
+  let timer;
+  const sync=()=>{clearInterval(timer);if(!motion.matches)timer=setInterval(()=>setStep(s=>s+1),300);};
+  sync();motion.addEventListener('change',sync);return()=>{clearInterval(timer);motion.removeEventListener('change',sync);};
  },[]);
  const {cols,rows}=shape,tiles=[];
  for(let x=0;x<cols;x++)tiles.push([x,0]);
  for(let y=1;y<rows;y++)tiles.push([cols-1,y]);
  for(let x=cols-2;x>=0;x--)tiles.push([x,rows-1]);
- for(let y=rows-2;y>0;y--)tiles.push([0,y]);
- const cycle=step%(tiles.length*2);
- return <div ref={outline} className="checker-outline" aria-hidden="true" style={{gridTemplateColumns:'repeat('+cols+',1fr)',gridTemplateRows:'repeat('+rows+',1fr)'}}>{tiles.map(([x,y],i)=><span key={x+','+y} className={Boolean((x+y)%2)!==(cycle>=tiles.length?i>=cycle-tiles.length:i<cycle)?'checker-dark':''} style={{gridColumn:x+1,gridRow:y+1}}/>)}</div>;
+ const moving=new Set([0,1,2].map(n=>(step+Math.floor(n*tiles.length/3))%tiles.length));
+ return <div ref={outline} className="checker-outline" aria-hidden="true" style={{gridTemplateColumns:'repeat('+cols+',1fr)',gridTemplateRows:'repeat('+rows+',1fr)'}}>{tiles.map(([x,y],i)=><span key={x+','+y} className={((x+y)%2?'checker-dark':'')+(moving.has(i)?' checker-moving':'')} style={{gridColumn:x+1,gridRow:y+1}}/>)}</div>;
 }
 const profileKeywords=['web-developer','game-developer','software-design','ui-design','ai-automation','collaborator'];
 function PreviewIcon({variant}){
