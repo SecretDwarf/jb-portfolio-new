@@ -3,16 +3,17 @@ import React,{useEffect,useRef,useState} from 'react';
 const speed=155,cover=58;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function trail(page,list){
- const base=page.getBoundingClientRect(), cards=[...list.querySelectorAll('article')].map(el=>{let x=0,y=0,node=el;while(node&&node!==page){x+=node.offsetLeft;y+=node.offsetTop;node=node.offsetParent;}return {left:base.left+x,top:base.top+y,right:base.left+x+el.offsetWidth,bottom:base.top+y+el.offsetHeight};});
+ const base=page.getBoundingClientRect(), cards=[...list.querySelectorAll(':scope > section, :scope > aside')].map(el=>{let x=0,y=0,node=el;while(node&&node!==page){x+=node.offsetLeft;y+=node.offsetTop;node=node.offsetParent;}return {left:base.left+x,top:base.top+y,right:base.left+x+el.offsetWidth,bottom:base.top+y+el.offsetHeight};});
  if(!cards.length)return [];
  const rows=[];
  for(const c of cards){let row=rows.find(r=>Math.abs(r.top-c.top)<5);if(!row){row={top:c.top,bottom:c.bottom,left:c.left,right:c.right};rows.push(row);}else{row.bottom=Math.max(row.bottom,c.bottom);row.left=Math.min(row.left,c.left);row.right=Math.max(row.right,c.right);}}
  const left=Math.max(18,Math.min(...rows.map(r=>r.left))-base.left-17),right=Math.min(base.width-18,Math.max(...rows.map(r=>r.right))-base.left+17);
- const points=[{x:left,y:rows[0].top-base.top-20}];
+ const points=[{x:left,y:rows[0].bottom-base.top+22}];
+ const remaining=rows.slice(1);
  // Walk through the aisles between rows, alternating direction. One-column
  // layouts use the same route down the outer edge to avoid covering card text.
  if(cards.length===rows.length){points.push({x:left,y:rows.at(-1).bottom-base.top+24},{x:base.width/2,y:rows.at(-1).bottom-base.top+48});}
- else{rows.forEach((r,i)=>{const x=i%2?left:right,y=r.bottom-base.top+20;points.push({x,y:points.at(-1).y},{x,y});});points.push({x:base.width/2,y:rows.at(-1).bottom-base.top+52});}
+ else{remaining.forEach((r,i)=>{const x=i%2?left:right,y=r.bottom-base.top+20;points.push({x,y:points.at(-1).y},{x,y});});points.push({x:base.width/2,y:rows.at(-1).bottom-base.top+52});}
  return points;
 }
 function Duck({adult=false}){return <svg viewBox="0 0 40 34" aria-hidden="true" shapeRendering="crispEdges"><path d="M4 18h7v-4h15v-4h11v21H8V25H4Z" fill={adult?'#f2b74a':'#f8cf62'}/><path d="M24 2h12v4h3v13H23V6h1Z" fill="#ffe58a"/><path d="M36 11h4v6h-4Z" fill="#d78336"/><path d="M32 7h3v3h-3Z" fill="#273a48"/><path d="M12 19h15v7H12Z" fill="#e9ad45"/><path className="duck-feet" d="M13 31h7v3h-7Zm12 0h7v3h-7Z" fill="#c47a35"/></svg>}
