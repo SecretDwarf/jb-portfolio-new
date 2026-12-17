@@ -1,14 +1,14 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {newWalk,startWalk,advanceWalk,moveUmbrella} from '../duckRain.mjs';
 
-const message={idle:'Drag the umbrella to help the duckling.',walking:'Keep the umbrella over the duckling.',thanks:'Thank you for keeping me dry!',retry:'A little wet! Try again?'};
+const message={idle:'Drag the umbrella to help the duckling.',walking:'Keep the umbrella over the duckling.',waiting:'The duckling is waiting for its umbrella.',thanks:'Thank you for keeping me dry!'};
 
-export default function DuckRain({onStart,onHappy}){
- const canvas=useRef(null),field=useRef(null),game=useRef(newWalk()),drag=useRef(null);
- const [phase,setPhase]=useState('idle'),[position,setPosition]=useState(.08);
+export default function DuckRain({onStart,onHappy,onDismiss}){
+ const canvas=useRef(null),game=useRef(newWalk()),drag=useRef(null);
+ const [phase,setPhase]=useState('idle'),[waiting,setWaiting]=useState(false),[position,setPosition]=useState(.08);
  const happyCallback=useRef(onHappy);happyCallback.current=onHappy;
  const start=()=>{
-  if(game.current.phase==='walking')return;
+  if(game.current.phase==='walking'||game.current.phase==='thanks')return;
   game.current=startWalk(game.current);setPosition(game.current.umbrella);setPhase('walking');onStart?.();
  };
  const move=x=>{game.current=moveUmbrella(game.current,x);setPosition(game.current.umbrella);};
@@ -44,14 +44,12 @@ export default function DuckRain({onStart,onHappy}){
    const dt=Math.min(.08,(now-(last||now))/1000);last=now;
    const prev=game.current;
    const width=window.innerWidth<700?36:46;
-   game.current=advanceWalk(prev,dt,width/Math.max(w,1));
+   game.current=advanceWalk(prev,dt,(width-13)/Math.max(w,1));
    const g=game.current;
+   if(g.moving!==prev.moving||g.phase!==prev.phase)setWaiting(g.phase==='walking'&&!g.moving);
    if(g.phase!==prev.phase){
     setPhase(g.phase);
-    if(g.phase==='thanks')happyCallback.current?.();
-    if(g.phase==='thanks'||g.phase==='retry'){
-     game.current=moveUmbrella(g,.08);setPosition(game.current.umbrella);drag.current=null;
-    }
+    if(g.phase==='thanks'){drag.current=null;happyCallback.current?.();}
    }
    ctx.clearRect(0,0,w,h);
    const ground=h-26,x=g.duck*w,ux=g.umbrella*w,shelterX=w*.89;
@@ -64,7 +62,7 @@ export default function DuckRain({onStart,onHappy}){
      rect(r.x,r.y,2,8,'#63a6df88');
     }
    }
-   rect(0,ground,w,2,'#5385b8');rect(0,ground+2,w,24,'#174b9130');
+   rect(0,ground,w,2,'#5385b880');
    // Pixel-art shelter: roof, support posts, dry ground.
    rect(shelterX-34,ground-66,68,6,'#285387');rect(shelterX-26,ground-72,52,6,'#326cac');
    rect(shelterX-28,ground-60,5,60,'#285387');rect(shelterX+23,ground-60,5,60,'#285387');
@@ -74,7 +72,7 @@ export default function DuckRain({onStart,onHappy}){
    rect(x-15,y+9,23,15,'#f8cf62');rect(x-19,y+7,8,9,'#f8cf62');rect(x+2,y,15,16,'#ffe58a');
    rect(x+17,y+8,8,5,'#d78336');rect(x+12,y+4,3,3,'#243445');
    rect(x-10,y+13,13,6,'#e9ad45');rect(x-8,y+24,5,3,'#c47a35');rect(x+5,y+24,5,3,'#c47a35');
-   if(g.phase==='walking'&&!reduced.matches){
+   if(g.moving&&!reduced.matches){
     const stride=Math.floor(g.elapsed*9)%2;rect(x+(stride?-11:5),y+26,8,2,'#c47a35');
    }
    // Umbrella, drawn on canvas so its wet-weather occlusion matches the rain.
@@ -89,11 +87,11 @@ export default function DuckRain({onStart,onHappy}){
   return()=>{cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',resize);};
  },[]);
  return <section className="duck-rain" aria-label="Help the duckling">
-  <div className="duck-crt-cabinet"><div ref={field} className="duck-field">
+  <div className="duck-field">
    <canvas ref={canvas} aria-hidden="true"/>
-   <button type="button" aria-label="Drag the umbrella to help the duckling; use left and right arrow keys" className="duck-umbrella" style={{left:(position*100)+'%'}} onPointerDown={down} onPointerMove={motion} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onKeyDown={keyboard} onClick={e=>{if(e.detail===0)start();}}/>
-   {(phase==='thanks'||phase==='retry')&&<div className="duck-speech">{phase==='thanks'?'Thank you!':'Try again?'}</div>}
-  </div><div className="crt-controls" aria-hidden="true"><span className="crt-led"/><span className="crt-speaker"/><span className="crt-dial"/></div></div>
-  <p role="status">{message[phase]}{phase==='thanks'||phase==='retry'?' Drag or tap the umbrella to play again.':''}</p>
+   <button type="button" aria-label="Drag the umbrella to help the duckling; use left and right arrow keys" className="duck-umbrella" disabled={phase==="thanks"} style={{left:(position*100)+'%'}} onPointerDown={down} onPointerMove={motion} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onKeyDown={keyboard} onClick={e=>{if(e.detail===0)start();}}/>
+   {phase==='thanks'&&<div className="duck-speech">Thank you!</div>}
+  </div>
+  <div className="duck-hud"><p role="status">{message[waiting?'waiting':phase]}</p><button type="button" onClick={onDismiss} aria-label="Close duckling game">×</button></div>
  </section>;
 }
