@@ -1,109 +1,97 @@
 import React, { useRef, useEffect } from 'react';
 
-export default function FallingPixels () {
-  const canvasRef = useRef(null);
-  const pixels = [];
-  let gX, gY;
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas.getContext('2d');
-    let animationFrameId;
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      setInterval(() => {
-        gX = Math.floor(Math.random() * window.innerWidth);
-        gY = Math.floor(Math.random() * window.innerHeight);
-      }, 1000);
-    };
-
-    const rng = (min, max) => {
-      return Math.floor(Math.random() * (max - min)) + min;
-    };
-
-    const draw = () => {
-      for (let i = pixels.length - 1; i >= 0; i--) {
-        const y = (pixels[i].y += pixels[i].speed);
-        const x = pixels[i].x;
-
-        pixels[i].speed *= pixels[i].accel % 8;
-
-        if (y > canvas.height || x > canvas.width) pixels.splice(i, 1);
-        else {
-          const size = pixels[i].size;
-
-          context.fillStyle = pixels[i].fillStyle;
-          context.fillRect(x, y, size, size);
-        }
-      }
-
-      context.font = '14px sans-serif';
-      context.fillStyle = 'grey';
-      context.fillText(`Pixels: ${pixels.length}`, 0, 14);
-    };
-
-    const loop = () => {
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      draw();
-      animationFrameId = requestAnimationFrame(loop);
-    };
-
-    const push = (x, y) => {
-      pixels.push({
-        x,
-        y,
-        fillStyle: `rgb(${rng(1, 255)},${rng(1, 255)},${rng(1, 255)})`,
-        size: rng(1, 10),
-        accel: rng(2, 6) / 100 + 1,
-        speed: rng(.5, 2),
-      });
-    };
-
-    const pusher = () => {
-      push(gX, gY);
-      setTimeout(pusher, 5);
-    };
-
-    const rain = () => {
-      push(rng(1, canvas.width), rng(1, canvas.height));
-      setTimeout(rain, 20);
-    };
-
-    const handleMouseMove = (event) => {
-      gX = event.clientX;
-      gY = event.clientY;
-    };
-
-    const handleMouseOut = () => {
-      setInterval(() => {
-        gX = Math.floor(Math.random() * window.innerWidth);
-        gY = Math.floor(Math.random() * window.innerHeight);
-      }, 1000);
-    };
-
-    const handleResize = () => {
-      resize();
-    };
-
-    resize();
-    loop();
-    pusher();
-    rain();
-
-    window.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseout', handleMouseOut);
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseout', handleMouseOut);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} />;
-};
+// Blue-rain adaptation of the existing CodePen-inspired pixel waterfall.
+export default function FallingPixels() {
+ const canvasRef = useRef(null);
+ useEffect(()=>{
+  const canvas=canvasRef.current, context=canvas.getContext('2d');
+  if(!context)return;
+  const particles=[], colors=['#174b91','#2563b9','#3979d0','#58a0ef','#77bafa','#b8ddff'];
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fingers=new Map();
+  let frame=0, width=0,height=0, px=0,py=0,last=0,autoAt=0,pointerAt=0,trailBudget=0,rainBudget=0;
+  const range=(min,max)=>Math.random()*(max-min)+min;
+  const resize=()=>{
+   const bounds=canvas.parentElement.getBoundingClientRect();
+   width=bounds.width;height=bounds.height;
+   const dpr=Math.min(window.devicePixelRatio||1,2);
+   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+   canvas.style.width=width+'px';canvas.style.height=height+'px';context.setTransform(dpr,0,0,dpr,0,0);
+   px=width/2;py=height/4;particles.length=0;fingers.clear();
+  };
+  const emit=(x,y)=>{
+   if(reduced.matches||particles.length>=1600||x<0||x>width||y<0||y>height)return;
+   particles.push({x,y,size:Math.floor(range(2,9)),speed:range(.6,2),accel:range(1.018,1.055),color:colors[Math.floor(range(0,colors.length))]});
+  };
+  const localPoint=(event)=>{
+   const bounds=canvas.getBoundingClientRect();
+   return {x:event.clientX-bounds.left,y:event.clientY-bounds.top};
+  };
+  const follow=point=>{
+   if(point.x<0||point.x>width||point.y<0||point.y>height)return;
+   px=point.x;py=point.y;pointerAt=performance.now();
+  };
+  const burst=point=>{
+   follow(point);
+   for(let i=0;i<16;i++)emit(point.x+range(-12,12),point.y+range(-12,12));
+  };
+  const trail=(previous,point)=>{
+   follow(point);
+   if(!previous){burst(point);return;}
+   const distance=Math.hypot(point.x-previous.x,point.y-previous.y);
+   const steps=Math.max(1,Math.min(48,Math.ceil(distance/7)));
+   for(let i=1;i<=steps;i++){
+    const t=i/steps;
+    emit(previous.x+(point.x-previous.x)*t,previous.y+(point.y-previous.y)*t);
+   }
+  };
+  let previousPointer=null;
+  const move=e=>{
+   if(e.pointerType==='touch')return;
+   const point=localPoint(e);
+   trail(previousPointer,point);previousPointer=point;
+  };
+  const press=e=>{if(e.pointerType!=='touch')burst(localPoint(e));};
+  // Passive touch listeners keep links and ordinary vertical page scrolling usable.
+  // Touch events continue tracking swipes even if native scrolling cancels a pointer.
+  const touchStart=e=>{
+   for(const touch of Array.from(e.changedTouches)){
+    const point=localPoint(touch);fingers.set(touch.identifier,point);burst(point);
+   }
+  };
+  const touchMove=e=>{
+   for(const touch of Array.from(e.changedTouches)){
+    const point=localPoint(touch);trail(fingers.get(touch.identifier),point);
+    fingers.set(touch.identifier,point);
+   }
+  };
+  const touchEnd=e=>{for(const touch of Array.from(e.changedTouches))fingers.delete(touch.identifier);};
+  function animate(now){
+   const step=Math.min(2,(now-(last||now))/16.667);last=now;
+   context.clearRect(0,0,width,height);
+   if(reduced.matches){particles.length=0;frame=requestAnimationFrame(animate);return;}
+   if(now-pointerAt>1300&&now-autoAt>1000){px=range(0,width);py=range(0,height*.65);autoAt=now;}
+   trailBudget+=step*3;rainBudget+=step*.8;
+   while(trailBudget>=1){emit(px,py);trailBudget--;}
+   while(rainBudget>=1){emit(range(0,width),range(0,height*.7));rainBudget--;}
+   for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];p.y+=p.speed*step;p.speed=Math.min(30,p.speed*Math.pow(p.accel,step));
+    if(p.y>height){particles.splice(i,1);continue;}
+    context.fillStyle=p.color;context.fillRect(p.x,p.y,p.size,p.size);
+   }
+   frame=requestAnimationFrame(animate);
+  }
+  const listeners={pointermove:move,pointerdown:press,touchstart:touchStart,touchmove:touchMove,touchend:touchEnd,touchcancel:touchEnd};
+  resize();frame=requestAnimationFrame(animate);
+  for(const [type,handler] of Object.entries(listeners))window.addEventListener(type,handler,{passive:true});
+  window.addEventListener('resize',resize);
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
+  observer?.observe(canvas.parentElement);
+  return()=>{
+   cancelAnimationFrame(frame);observer?.disconnect();
+   for(const [type,handler] of Object.entries(listeners))window.removeEventListener(type,handler);
+   window.removeEventListener('resize',resize);
+  };
+ },[]);
+ return <canvas ref={canvasRef} aria-hidden="true"/>;
+}

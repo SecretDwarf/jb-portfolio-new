@@ -1,0 +1,87 @@
+import React,{useEffect,useState,lazy,Suspense} from 'react';
+import {Link,NavLink,Route,Routes,useLocation} from 'react-router-dom';
+import resume from './assets/JacobBriggsResume.pdf';
+import logo from './assets/JB.png';
+import {TypeAnimation} from 'react-type-animation';
+import ContactForm from './components/ContactForm';
+import ResumePlay from './components/ResumePlay';
+import DuckRain from './components/DuckRain';
+import './modern.css';
+
+const FallingPixels=lazy(()=>import('./components/FallingPixels'));
+const Sneeke=lazy(()=>import('./Sneeke').then(m=>({default:m.Sneeke})));
+const github='https://github.com/SecretDwarf';
+const linkedin='https://www.linkedin.com/in/jacob-briggs-541b27253';
+const email='mailto:Briggsjjacob@gmail.com';
+const projectList=[
+  {name:'Hillbilly Hoedown',type:'Flagship game development · WebGL / JavaScript',desc:'An original browser game featuring a custom 3D renderer and Blender/Python model-export workflow. Follow ongoing game development or try the playable demo.',code:github+'/hillbilly-hoedown',live:'https://secretdwarf.github.io/hillbilly-hoedown/',flagship:true},
+  {name:'Código Sión',type:'Research platform · In development',desc:'Spanish-language digital library with intelligent search, editorial workflows and AI integration.'},
+  {name:'Sneeke',type:'Python / Pygame · HackUSU 2023',desc:'Award-winning maze arcade game, co-developed with Warren Hewlett. Procedurally generated corridors and progressive levels.',code:github+'/sneeke',game:true},
+  {name:'Computing Society',type:'Web application · 2024',desc:'Scheduling and management web application for BYU–Idaho’s Computing Society.'},
+  {name:'Temples API',type:'API / GIS · 2024',desc:'A temple information API and geographical mapping project.',code:github+'/Briggs-Temple-List-API'},
+  {name:'Volunteer contact management',type:'Google Sheets automation · 2025–2026',desc:'Contact management and automated volunteer statistics.'},
+  {name:'BPA website design',type:'Competition · 2023',desc:'Team website design project that placed second in Idaho and sixth nationally.',code:github+'/BPA-2022-Website-Design-Team'},
+  {name:'Cedar Badge',type:'Commissioned site · 2023–2024',desc:'Website for a youth leadership-training program.'},
+  {name:'Noteo',type:'Music education game',desc:'A game project designed to help players learn to read music.',code:github+'/Noteo'},
+  {name:'Llama Adventure',type:'Unity / game development',desc:'Team-led pixel-art game project combining several arcade-inspired gameplay mechanics.',code:'https://github.com/dhodgdon/TheGameIsOver'},
+  {name:'Smoothie company website',type:'Responsive web development',desc:'A class web project extended with responsive styles and persistent order counts.',code:github+'/wdd230/tree/main/Final/Term_Project'},
+
+];
+const skills=['JavaScript','TypeScript','React','Python','C#','C++','HTML & CSS','Git & GitHub','REST APIs','Responsive UI','Vite','Automation'];
+export function ControllerIcon(){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 7h10c3 0 4.2 3.5 4.7 7 .4 3-1.8 4.4-3.6 2.5l-2.2-2H8.1l-2.2 2c-1.8 1.9-4 .5-3.6-2.5C2.8 10.5 4 7 7 7Z"/><path d="M7.5 9.5v4m-2-2h4m7-.5h.01m2 2h.01"/></svg>;}
+function SunMoon({dark}){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{dark?<><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>:<path d="M21 13.5A9 9 0 0 1 10.5 3 9 9 0 1 0 21 13.5Z"/>}</svg>;}
+function Home({mode}){
+ const [rainOpen,setRainOpen]=useState(false),[raining,setRaining]=useState(false),[rainRound,setRainRound]=useState(0);
+ useEffect(()=>{if(mode!=='arcade'){setRainOpen(false);setRaining(false);}},[mode]);
+ const toggleRain=()=>{
+  if(raining){setRaining(false);setRainOpen(false);}
+  else{setRainRound(r=>r+1);setRainOpen(true);setRaining(true);}
+ };
+ return <main className="modern-main modern-home">{mode==='arcade'&&raining&&<div className="arcade-rain"><Suspense fallback={null}><FallingPixels/></Suspense></div>}<section className="modern-hero"><p className="modern-kicker">Software engineer · Idaho, USA</p>{mode==='studio'&&<div className="studio-code-line" aria-hidden="true"><span>export default</span> <b>function</b> Profile() <i>{'{'}</i></div>}<h1>Jacob<br/>Briggs<span className="modern-dot">.</span></h1>{mode==='arcade'&&<TypeAnimation className="arcade-type" sequence={['Web Developer',1600,'Game Developer',1600,'Software Design',1600,'Collaborator',1600]} repeat={Infinity}/>}<p className="modern-intro">I build practical software for people, from web applications and automation to interactive experiences.</p><div className="modern-actions"><Link className="modern-primary" to="/portfolio">View my work <span aria-hidden="true">↗</span></Link><a className="modern-secondary" href={resume} download="Jacob_Briggs_Resume.pdf">Download résumé ↓</a></div>{mode==='arcade'&&<button type="button" className={'rain-trigger'+(raining?' rain-on':rainOpen?' rain-complete':'')} aria-label={raining?'Stop rain':'Start rain and help the duckling'} aria-pressed={raining} title={raining?'Stop rain':'Help the duckling'} onClick={toggleRain}><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square"><path d="M3 16h26C28 7 23 3 16 3S4 7 3 16Z" fill="currentColor"/><path d="M16 16v10c0 5 8 5 8 0"/><path d="M16 1v2"/></svg><span>{raining?'Stop rain':'Start rain'}</span></button>}</section>{mode==='arcade'&&rainOpen&&<DuckRain key={rainRound} onStart={()=>setRaining(true)} onHappy={()=>setRaining(false)}/>}<aside className="modern-aside"><dl><div><dt>Degree</dt><dd>B.S. Software Engineering <small>BYU–Idaho, 2024</small></dd></div><div><dt>Experience</dt><dd>90 students mentored <small>Web development & programming</small></dd></div></dl></aside><section className="modern-about"><h2>About</h2><p>I'm a software engineering graduate with experience mentoring students, developing web applications, and building real-world projects. I enjoy thoughtful interfaces, reliable systems, and making technology useful. My two years of Spanish-speaking volunteer service strengthened my ability to communicate across cultures.</p></section><section className="modern-feature"><p className="modern-kicker">Game development</p><h2>Hillbilly Hoedown</h2><p>Original WebGL game in development.</p><a className="modern-secondary" href="https://secretdwarf.github.io/hillbilly-hoedown/" target="_blank" rel="noreferrer">Play the demo ↗</a></section></main>;}
+function Projects({launch}){return <main className="modern-main modern-page"><h1>Selected work<span className="modern-dot">.</span></h1><p className="modern-intro">Projects spanning web development, automation, research and games.</p><section className="modern-projects">{projectList.map(p=><article key={p.name} className={p.flagship?'flagship-project':undefined}><div className="project-card-main"><p className="modern-kicker">{p.type}</p><h2>{p.name}</h2><p>{p.desc}</p></div><div className="modern-project-links">{p.code&&<a href={p.code} target="_blank" rel="noreferrer">Source ↗</a>}{p.live&&<a href={p.live} target="_blank" rel="noreferrer">Play ↗</a>}{p.game&&<button onClick={launch}>Play Sneeke ↗</button>}</div></article>)}</section></main>;}
+function Resume({mode}){return <main className="modern-main modern-page modern-resume-page"><h1>Résumé<span className="modern-dot">.</span></h1><div className="modern-actions"><a className="modern-primary" href={resume} download="Jacob_Briggs_Resume.pdf">Download PDF ↓</a><a className="modern-secondary" href={resume} target="_blank" rel="noreferrer">Open PDF ↗</a></div><section className="modern-resume"><div><h2>Experience</h2><h3>BYU–Idaho</h3><p>Student Mentor, Teaching Assistant & Web Development Tutor · Apr 2023 – Aug 2024</p><p>Mentored approximately 90 students, developed course resources, and taught JavaScript, React, APIs and graphic design. Vice President, Web Development Society.</p><h3>Spanish-speaking missionary</h3><p>Volunteer service · Dallas, Texas · Sep 2024 – Sep 2026</p><h2>Education</h2><h3>B.S. Software Engineering</h3><p>Brigham Young University–Idaho · 2022–July 2024</p><p>Software Design & Web Full-Stack certificates · GPA 3.7.</p></div><aside><h2>Technical skills</h2><ul>{skills.map(s=><li key={s}>{s}</li>)}</ul><h2>Recognition</h2><p>1st place, HackUSU beginner video game design (2023)</p><p>6th nationally, BPA website design (2023)</p></aside></section>{mode==='arcade'&&<ResumePlay/>}</main>;}
+function SnakeIcon(){return <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter"><path d="M5 25h15V17H8V7h16"/><rect x="23" y="4" width="6" height="6" fill="currentColor" stroke="none"/><rect x="26" y="5" width="1.5" height="1.5" fill="var(--surface)" stroke="none"/></svg>;}
+function ContactIcon({kind}){
+ const common={viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true};
+ if(kind==='email')return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>;
+ if(kind==='linkedin')return <svg {...common} fill="currentColor" stroke="none"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2.1 6.5v8h2.5v-8H7.1Zm1.25-4.2a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9ZM12 9.5v8h2.5v-4.2c0-1.6 2-1.8 2-.1v4.3H19v-5c0-3.2-3.15-3.95-4.5-2.05V9.5H12Z" fillRule="evenodd"/></svg>;
+ return <svg {...common}><path d="M9 19c-4 .8-4-2-6-2.5m12 5v-3.3c0-1 .1-1.5-.5-2.1 3.2-.35 6.5-1.6 6.5-7A5.5 5.5 0 0 0 19.5 5a5 5 0 0 0-.2-4S18.1.6 15 2.5a12 12 0 0 0-6 0C5.9.6 4.7 1 4.7 1a5 5 0 0 0-.2 4A5.5 5.5 0 0 0 3 9.1c0 5.3 3.3 6.6 6.5 7-.5.5-.6 1.1-.5 2.1v3.3"/></svg>;
+}
+function ContactLinks(){return <nav className="contact-links" aria-label="Other ways to connect"><a href={email} title="Open your email app"><ContactIcon kind="email"/><span>Email</span></a>{linkedin&&<a href={linkedin} target="_blank" rel="noreferrer"><ContactIcon kind="linkedin"/><span>LinkedIn</span></a>}<a href={github} target="_blank" rel="noreferrer"><ContactIcon kind="github"/><span>GitHub</span></a></nav>;}
+function Contact({launch,mode}){
+ const [status,setStatus]=useState('idle');
+ return <main className="modern-main modern-page modern-contact-page"><h1>Let's connect<span className="modern-dot">.</span></h1><p className="modern-intro">I'm open to software development, automation and technical collaboration.</p><section className="modern-contact"><div><h2>Get in touch</h2><ContactForm mode={mode} onStatusChange={setStatus} onSent={()=>{if(mode==='arcade')launch(true);}}/><ContactLinks/></div><article className="contact-game"><div className="contact-game-screen"><SnakeIcon/><h2>Take a game break.</h2><p>Play Sneeke, my HackUSU award-winning maze game, adapted for the web.</p><button className="modern-primary snake-launch" type="button" disabled={status==='sending'} onClick={()=>launch(false)} aria-label="Launch Sneeke"><SnakeIcon/> Launch Sneeke ↗</button></div>{mode==='arcade'&&<div className="crt-controls" aria-hidden="true"><span className="crt-led"/><span className="crt-speaker"/><span className="crt-dial"/></div>}</article></section></main>;
+}
+const studioFiles=[
+ {path:'/',file:'profile.tsx',kind:'TSX',label:'Profile'},
+ {path:'/portfolio',file:'projects.tsx',kind:'TSX',label:'Projects'},
+ {path:'/resume',file:'resume.md',kind:'MD',label:'Résumé'},
+ {path:'/contact',file:'contact.tsx',kind:'TSX',label:'Contact'}
+];
+function StudioWorkspace({children,dark}){
+ const {pathname}=useLocation();
+ const active=studioFiles.find(f=>f.path===pathname);
+ const [expanded,setExpanded]=useState(true);
+ return <div className={'studio-workbench'+(!expanded?' explorer-closed':'')}>
+  <aside className="studio-explorer" aria-label="Portfolio file explorer">
+   <button type="button" className="studio-explorer-toggle" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><span aria-hidden="true">{expanded?'▾':'▸'}</span> Explorer</button>
+   {expanded&&<div className="studio-tree"><p>jacob-briggs</p>{studioFiles.map(f=><NavLink key={f.path} end to={f.path}><span className={'file-type '+f.kind.toLowerCase()} aria-hidden="true">{f.kind}</span><span>{f.file}</span><span className="studio-tree-dot" aria-hidden="true"/></NavLink>)}</div>}
+  </aside>
+  <section className="studio-editor" aria-label="Portfolio editor">
+   <div className="studio-editor-bar"><nav aria-label="Editor tabs">{studioFiles.map(f=><NavLink end key={f.path} to={f.path}><span className={'file-type '+f.kind.toLowerCase()} aria-hidden="true">{f.kind}</span>{f.file}</NavLink>)}</nav></div>
+   <div className="studio-breadcrumb"><span>portfolio</span><span aria-hidden="true">/</span><span>{active?.file||'not-found'}</span><span className="studio-cursor" aria-hidden="true"/></div>
+   <div className="studio-editor-content" key={pathname}>{children}</div>
+   <div className="studio-status"><span><i aria-hidden="true"/> {active?.label||'Page'} open</span><span>{dark?'Night':'Day'} theme</span><a href={github} target="_blank" rel="noreferrer">GitHub ↗</a></div>
+  </section>
+ </div>;
+}
+export default function Modern({dark,mode,onTheme,onMode}) {
+ const [playing,setPlaying]=useState(null);const launch=(thanks=false)=>setPlaying({thanks:thanks===true});const {pathname}=useLocation();useEffect(()=>setPlaying(null),[pathname]);
+ const page=<Routes><Route path="/" element={<Home mode={mode}/>}/><Route path="/portfolio" element={<Projects launch={launch}/>}/><Route path="/resume" element={<Resume mode={mode}/>}/><Route path="/contact" element={<Contact launch={launch} mode={mode}/>}/><Route path="*" element={<main className="modern-main modern-page"><h1>Page not found.</h1><Link to="/">Back home</Link></main>}/></Routes>;
+ return <div className={'modern-shell style-'+mode+(dark?' modern-dark':'')}>
+  <header className="modern-nav"><Link to="/" className="modern-brand" aria-label="Jacob Briggs home"><img className="jb-logo" src={logo} alt=""/></Link><nav aria-label="Main navigation"><NavLink to="/portfolio">Projects</NavLink><NavLink to="/resume">Résumé</NavLink><NavLink to="/contact">Contact</NavLink></nav><div className="modern-toggles"><button aria-label={dark?'Switch to day mode':'Switch to night mode'} title={dark?'Day mode':'Night mode'} onClick={onTheme}><SunMoon dark={dark}/></button><button aria-label="Arcade theme" aria-pressed={mode==='arcade'} title={mode==='arcade'?'Return to minimalist theme':'Arcade theme'} onClick={()=>onMode(mode==='arcade'?'minimal':'arcade')}><ControllerIcon/></button><button aria-label="Studio theme" aria-pressed={mode==='studio'} title={mode==='studio'?'Return to minimalist theme':'Studio theme'} onClick={()=>onMode(mode==='studio'?'minimal':'studio')}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M10 9v11"/></svg></button></div></header>
+  {mode==='studio'?<StudioWorkspace dark={dark}>{page}</StudioWorkspace>:page}
+  <footer className="modern-footer"><Link className="footer-logo" to="/" aria-label="Jacob Briggs home"><img className="jb-logo" src={logo} alt=""/> <span>Jacob Briggs</span></Link><a href={github} target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+  {playing&&<Suspense fallback={<div role="status">Loading Sneeke…</div>}><Sneeke arcade={mode==='arcade'} thanks={playing.thanks} onClose={()=>setPlaying(null)}/></Suspense>}
+ </div>;
+}

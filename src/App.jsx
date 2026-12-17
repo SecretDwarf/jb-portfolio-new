@@ -1,22 +1,16 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Homepage from './Home';
-import Resume from './Resume';
-import Contact from './Contact';
-import Portfolio from './Portfolio';
-import NotFound from './NotFound';
+import React,{useEffect,useState} from 'react';
+import {BrowserRouter as Router,useLocation} from 'react-router-dom';
+import Modern from './Modern';
 
-export default function App() {
-  return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Homepage />} />
-        <Route path="/resume" element={<Resume />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/portfolio" element={<Portfolio />} />
-        <Route path="*" element={<NotFound />}/>
-      </Routes>
-    </Router>
-  );
-};
-
+function read(key,fallback){try{return localStorage.getItem(key)??fallback;}catch{return fallback;}}
+function write(key,value){try{localStorage.setItem(key,value);}catch{}}
+function Site(){
+ const [mode,setMode]=useState(()=>{const stored=read('jb-mode','minimal');return ['minimal','arcade','studio'].includes(stored)?stored:'minimal';});
+ const [dark,setDark]=useState(()=>read('jb-theme',window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')==='dark');
+ const {pathname}=useLocation();
+ useEffect(()=>{window.scrollTo(0,0);},[pathname]);
+ const theme=()=>setDark(d=>{write('jb-theme',d?'light':'dark');return !d;});
+ const changeMode=next=>{setMode(next);write('jb-mode',next);};
+ return <Modern dark={dark} mode={mode} onTheme={theme} onMode={changeMode}/>;
+}
+export default function App(){return <Router><Site/></Router>;}
