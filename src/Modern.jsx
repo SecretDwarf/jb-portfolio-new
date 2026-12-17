@@ -1,3 +1,4 @@
+import {checkerHoldMs,checkerEraseMs,checkerPhase} from './components/checkerSweep.mjs';
 import React,{useEffect,useState,lazy,Suspense} from 'react';
 import {Link,NavLink,Route,Routes,useLocation} from 'react-router-dom';
 import resume from './assets/JacobBriggsResume.pdf';
@@ -31,39 +32,50 @@ const skills=['JavaScript','TypeScript','React','Python','C#','C++','HTML & CSS'
 export function ControllerIcon(){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 7h10c3 0 4.2 3.5 4.7 7 .4 3-1.8 4.4-3.6 2.5l-2.2-2H8.1l-2.2 2c-1.8 1.9-4 .5-3.6-2.5C2.8 10.5 4 7 7 7Z"/><path d="M7.5 9.5v4m-2-2h4m7-.5h.01m2 2h.01"/></svg>;}
 function SunMoon({dark}){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{dark?<><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>:<path d="M21 13.5A9 9 0 0 1 10.5 3 9 9 0 1 0 21 13.5Z"/>}</svg>;}
 function CheckerOutline(){
- const [shape,setShape]=useState({cols:0,rows:0}),[step,setStep]=useState(0),[movingEnabled,setMovingEnabled]=useState(false);
+ const [shape,setShape]=useState({cols:0,rows:0}),[progress,setProgress]=useState(-1);
  const outline=React.useRef(null);
  const {cols,rows}=shape,lap=cols&&rows?2*(cols+rows)-4:0;
  useEffect(()=>{
   const el=outline.current;if(!el)return;
-  const size=()=>{const {width,height}=el.getBoundingClientRect();setShape({cols:Math.max(3,Math.round(width/16)),rows:Math.max(3,Math.round(height/16))});};
+  const size=()=>{const {width,height}=el.getBoundingClientRect();const cols=Math.max(3,Math.round(width/16)),rows=Math.max(3,Math.round(height/16));setShape(prev=>prev.cols===cols&&prev.rows===rows?prev:{cols,rows});};
   size();
   if(!window.ResizeObserver){window.addEventListener('resize',size);return()=>window.removeEventListener('resize',size);}
   const observer=new ResizeObserver(size);observer.observe(el);return()=>observer.disconnect();
  },[]);
  useEffect(()=>{
-  if(!lap)return;
-  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let frame=0,started=0,complete=false;
-  const advance=now=>{if(!started)started=now;
-   const next=Math.floor((now-started)/Math.max(130,20000/lap));
-   setStep(Math.min(lap,next));
-   if(next<lap)frame=requestAnimationFrame(advance);
-   else{complete=true;setMovingEnabled(false);}
+  const el=outline.current,motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let frame=0,started=null,visible=false,complete=false,lastBucket=-1;
+  const advance=now=>{
+   if(started===null)started=now;
+   const elapsed=now-started-checkerHoldMs;
+   if(elapsed>=0){
+    const bucket=Math.min(120,Math.floor(elapsed/checkerEraseMs*120));
+    if(bucket!==lastBucket){lastBucket=bucket;setProgress(bucket/120);}
+   }
+   if(lastBucket<120)frame=requestAnimationFrame(advance);
+   else{complete=true;frame=0;}
   };
-  const sync=()=>{cancelAnimationFrame(frame);if(motion.matches||complete){setMovingEnabled(false);return;}started=0;setStep(0);setMovingEnabled(true);frame=requestAnimationFrame(advance);};
-  sync();motion.addEventListener('change',sync);
-  return()=>{cancelAnimationFrame(frame);motion.removeEventListener('change',sync);};
- },[lap]);
+  const sync=()=>{
+   cancelAnimationFrame(frame);frame=0;
+   if(motion.matches){started=null;lastBucket=-1;if(!complete)setProgress(-1);return;}
+   if(visible&&!complete)frame=requestAnimationFrame(advance);
+  };
+  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+   if(!entries.some(entry=>entry.isIntersecting))return;
+   visible=true;observer.disconnect();sync();
+  },{threshold:.14}):null;
+  if(observer)observer.observe(el);else{visible=true;sync();}
+  motion.addEventListener('change',sync);
+  return()=>{cancelAnimationFrame(frame);observer?.disconnect();motion.removeEventListener('change',sync);};
+ },[]);
  const tiles=[];
- if(lap){
+ if(lap&&progress<1){
   for(let x=0;x<cols;x++)tiles.push([x,0]);
   for(let y=1;y<rows;y++)tiles.push([cols-1,y]);
   for(let x=cols-2;x>=0;x--)tiles.push([x,rows-1]);
   for(let y=rows-2;y>0;y--)tiles.push([0,y]);
  }
- const moving=movingEnabled&&step<lap?new Set([0,1,2].map(n=>(step+Math.floor(n*lap/3))%lap)):new Set();
- return <div ref={outline} className="checker-outline" aria-hidden="true" style={lap?{gridTemplateColumns:'repeat('+cols+',1fr)',gridTemplateRows:'repeat('+rows+',1fr)'}:undefined}>{tiles.map(([x,y],i)=><span key={x+','+y} className={((x+y)%2?'checker-dark':'')+(moving.has(i)?' checker-moving':'')} style={{gridColumn:x+1,gridRow:y+1}}/>)}</div>;
+ return <div ref={outline} className="checker-outline" aria-hidden="true" style={lap?{gridTemplateColumns:'repeat('+cols+',1fr)',gridTemplateRows:'repeat('+rows+',1fr)'}:undefined}>{tiles.map(([x,y],i)=><span key={x+','+y} className={((x+y)%2?'checker-dark ':'')+'checker-'+checkerPhase(i,lap,progress)} style={{gridColumn:x+1,gridRow:y+1}}/>)}</div>;
 }
 const profileKeywords=['web-developer','game-developer','software-design','ui-design','ai-automation','collaborator'];
 function PreviewIcon({variant}){
@@ -89,7 +101,7 @@ function PortfolioLinkedIn({className='modern-secondary portfolio-action'}){
 function Home({mode,launch,onMode,dark}){
  const page=React.useRef(null),rainTrigger=React.useRef(null),[journey,setJourney]=useState(false),[happy,setHappy]=useState(false);
  useEffect(()=>{if(mode!=='arcade'){setJourney(false);setHappy(false);}},[mode]);
- return <main ref={page} className={"modern-main modern-home"+(mode==="arcade"&&journey?" journey-active":"")}><section className="modern-hero"><p className="modern-kicker">Software engineer · Idaho, USA</p>{mode==='studio'&&<div className="studio-code-line" aria-hidden="true"><span>export default</span> <b>function</b> Profile() <i>{'{'}</i></div>}<h1>Jacob<br/>Briggs<span className="modern-dot">.</span></h1>{mode==='arcade'&&<TypeAnimation className="arcade-type" sequence={['Web Developer',1600,'Game Developer',1600,'Software Design',1600,'Collaborator',1600]} repeat={Infinity}/>}<p className="modern-intro">I build practical software for people, from web applications and automation to interactive experiences.</p><div className="modern-actions home-resume-actions"><a className="modern-secondary portfolio-action" href={resume} target="_blank" rel="noreferrer"><ActionGlyph type="open"/><span>Open {mode==="minimal"?"résumé":"resume"}</span></a><a className="modern-secondary portfolio-action" href={resume} download="Jacob-Briggs-Resume.pdf" aria-label={mode==="minimal"?"Download résumé PDF":"Download resume PDF"}><ActionGlyph type="download"/><span>Download PDF</span></a><PortfolioLinkedIn/></div>{mode==='arcade'&&<button ref={rainTrigger} type="button" className={"rain-trigger"+(journey?" rain-on":"")} aria-pressed={journey} aria-label={happy?"Close duckling adventure":journey?"Stop rain":"Learn more: help the duckling"} onClick={()=>{setHappy(false);setJourney(v=>!v);}}><UmbrellaIcon/><span>{happy?"Close adventure":journey?"Stop rain":"Learn more"}</span></button>}</section><aside className="modern-aside selected-work"><p className="modern-kicker">Portfolio</p><h2>Selected work</h2><p>Explore projects in web development, automation, research and game design.</p><ul><li><strong>Código Sión</strong><span>Digital research platform</span></li><li><strong>Sneeke</strong><span>HackUSU award-winning maze game</span></li><li><strong>Computing Society</strong><span>Web application</span></li></ul><Link className="modern-primary" to="/portfolio">View projects ↗</Link></aside><section className="modern-about"><h2>About</h2><p>I earned my B.S. in Software Engineering at BYU–Idaho in 2024 and mentored approximately 90 students in web development and programming. I enjoy thoughtful interfaces, reliable systems, and making technology useful. My two years of Spanish-speaking volunteer service strengthened my ability to communicate across cultures.</p></section><SitePreview mode={mode} onMode={onMode}/>{mode==="arcade"&&journey&&<DuckJourney dark={dark} trigger={rainTrigger} page={page} list={page} onHappy={()=>setHappy(true)} onDismiss={()=>{setJourney(false);setHappy(false);}}/>}</main>;}
+ return <main ref={page} className={"modern-main modern-home"+(mode==="arcade"&&journey?" journey-active":"")}><section className="modern-hero"><p className="modern-kicker">Software engineer · Idaho, USA</p>{mode==='studio'&&<div className="studio-code-line" aria-hidden="true"><span>export default</span> <b>function</b> Profile() <i>{'{'}</i></div>}<h1>Jacob<br/>Briggs<span className="modern-dot">.</span></h1>{mode==='arcade'&&<TypeAnimation className="arcade-type" sequence={['Web Developer',1600,'Game Developer',1600,'Software Design',1600,'Collaborator',1600]} repeat={Infinity}/>}<p className="modern-intro">I build practical software for people, from web applications and automation to interactive experiences.</p><div className="modern-actions home-resume-actions" role="group" aria-label="Résumé and LinkedIn"><a className="modern-secondary portfolio-action home-action-view" href={resume} target="_blank" rel="noreferrer"><ActionGlyph type="open"/><span>View {mode==="minimal"?"résumé":"resume"}</span></a><a className="modern-secondary portfolio-action" href={resume} download="Jacob-Briggs-Resume.pdf" aria-label={mode==="minimal"?"Download résumé PDF":"Download resume PDF"}><ActionGlyph type="download"/><span>Download PDF</span></a><PortfolioLinkedIn/></div>{mode==='arcade'&&<button ref={rainTrigger} type="button" className={"rain-trigger"+(journey?" rain-on":"")} aria-pressed={journey} aria-label={happy?"Close duckling adventure":journey?"Stop rain":"Learn more: help the duckling"} onClick={()=>{setHappy(false);setJourney(v=>!v);}}><UmbrellaIcon/><span>{happy?"Close adventure":journey?"Stop rain":"Learn more"}</span></button>}</section><aside className="modern-aside selected-work"><p className="modern-kicker">Portfolio</p><h2>Selected work</h2><p>Explore projects in web development, automation, research and game design.</p><ul><li><strong>Código Sión</strong><span>Digital research platform</span></li><li><strong>Sneeke</strong><span>HackUSU award-winning maze game</span></li><li><strong>Computing Society</strong><span>Web application</span></li></ul><Link className="modern-primary" to="/portfolio">View projects ↗</Link></aside><section className="modern-about"><h2>About</h2><p>I earned my B.S. in Software Engineering at BYU–Idaho in 2024 and mentored approximately 90 students in web development and programming. I enjoy thoughtful interfaces, reliable systems, and making technology useful. My two years of Spanish-speaking volunteer service strengthened my ability to communicate across cultures.</p></section><SitePreview mode={mode} onMode={onMode}/>{mode==="arcade"&&journey&&<DuckJourney dark={dark} trigger={rainTrigger} page={page} list={page} onHappy={()=>setHappy(true)} onDismiss={()=>{setJourney(false);setHappy(false);}}/>}</main>;}
 function DashboardPreview(){
  const [selected,setSelected]=useState(null),[hovered,setHovered]=useState(false),[dialogTheme,setDialogTheme]=useState('light');
  const dialog=React.useRef(null);
