@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {isDuckCovered,isInUmbrellaShadow,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll,desktopCanopyGap,shouldFollowDownhill} from '../src/components/duckTrail.mjs';
+import {isDuckCovered,isInUmbrellaShadow,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll,desktopCanopyGap,shouldFollowDownhill,randomDuckRoute,umbrellaOpeningX} from '../src/components/duckTrail.mjs';
 test('desktop crosses the gap without crossing the cards',()=>{
  const cards=[{kind:'hero',left:100,right:900,top:30,bottom:510},{kind:'work',left:36,right:475,top:564,bottom:814},{kind:'about',left:525,right:964,top:564,bottom:814},{left:36,right:964,top:868,bottom:1130}];
  const pts=planDuckTrail(1000,cards);
@@ -87,4 +87,28 @@ test('cursor-follow is limited to desktop downhill and larger windows give the u
  assert.equal(shouldFollowDownhill('mouse',680,duck,{x:100,y:400}),false);
  assert.ok(desktopCanopyGap(1440)>desktopCanopyGap(900));
  assert.equal(desktopCanopyGap(2400),184);
+});
+
+test('all four desktop T routes enter from an outside edge, descend in the middle, and clear the cards',()=>{
+ const cards=[{left:100,right:900,top:30,bottom:510},{kind:'work',left:36,right:475,top:564,bottom:814},{kind:'about',left:525,right:964,top:564,bottom:814},{left:36,right:964,top:868,bottom:1130}];
+ for(const startSide of ['left','right'])for(const exitSide of ['left','right']){
+  const points=planDuckTrail(1000,cards,false,{startSide,exitSide});
+  assert.equal(points[0].x,startSide==='left'?19:981);
+  assert.equal(points[1].x,500);assert.equal(points[2].x,500);
+  assert.equal(points[3].x,exitSide==='left'?19:981);
+  for(let i=1;i<points.length;i++)for(let k=0;k<=30;k++){
+   const a=points[i-1],b=points[i],x=a.x+(b.x-a.x)*k/30,y=a.y+(b.y-a.y)*k/30;
+   assert.ok(cards.every(c=>y+13<c.top||y-13>c.bottom||x+16<c.left||x-16>c.right));
+  }
+ }
+});
+test('phone right start mirrors the weave and drops the umbrella on the opposite side',()=>{
+ const cards=[{left:36,right:354,top:0,bottom:350},{kind:'work',left:36,right:354,top:405,bottom:640},{kind:'about',left:36,right:354,top:695,bottom:874},{left:36,right:354,top:928,bottom:1300}];
+ const left=planDuckTrail(390,cards,true,{startSide:'left'});
+ const right=planDuckTrail(390,cards,true,{startSide:'right'});
+ assert.deepEqual(right,left.map(p=>({y:p.y,x:390-p.x})));
+ assert.ok(umbrellaOpeningX(390,390,right[0].x,true)<195);
+ assert.ok(umbrellaOpeningX(390,390,left[0].x,true)>195);
+ assert.ok(umbrellaOpeningX(1000,1400,981,false)<900);
+ let next=[.9,.1];assert.deepEqual(randomDuckRoute(()=>next.shift()),{startSide:'right',exitSide:'left'});
 });

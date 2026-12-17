@@ -1,5 +1,5 @@
 // Card bounds use coordinates relative to the homepage.
-export function planDuckTrail(width,cards,phoneOpening=false){
+export function planDuckTrail(width,cards,phoneOpening=false,{startSide='left',exitSide=startSide==='right'?'left':'right'}={}){
  if(!cards.length)return [];
  const rows=[];
  for(const c of cards){
@@ -10,6 +10,7 @@ export function planDuckTrail(width,cards,phoneOpening=false){
  rows.sort((a,b)=>a.top-b.top);
  const left=Math.max(18,Math.min(...rows.map(r=>r.left))-17);
  const right=Math.min(width-18,Math.max(...rows.map(r=>r.right))+17);
+ const start=startSide==='right'?right:left,end=exitSide==='right'?right:left;
  const bottom=rows.at(-1).bottom,finish=bottom+95;
  const work=cards.find(c=>c.kind==='work'),about=cards.find(c=>c.kind==='about');
  if(work&&about&&Math.abs(work.top-about.top)<5&&about.left-work.right>=32){
@@ -19,12 +20,12 @@ export function planDuckTrail(width,cards,phoneOpening=false){
   const next=rows.find(r=>r.top>togetherBottom);
   const approach=prior?(prior.bottom+togetherTop)/2:togetherTop-22;
   const exit=next?(togetherBottom+next.top)/2:togetherBottom+24;
-  return [{x:left,y:approach},{x:gap,y:approach},{x:gap,y:exit},{x:right,y:exit},{x:right,y:finish},{x:width/2,y:finish}];
+  return [{x:start,y:approach},{x:gap,y:approach},{x:gap,y:exit},{x:end,y:exit},{x:end,y:finish},{x:width/2,y:finish}];
  }
  // On stacked layouts, cross each real gap and go around the next card
  // on the opposite edge. Never cut diagonally across a card.
- const points=[{x:phoneOpening?Math.round(width*.28):left,y:rows[1]?(rows[0].bottom+rows[1].top)/2:bottom+24}];
- let side=left;
+ const points=[{x:phoneOpening?Math.round(width*(startSide==='right'?.72:.28)):start,y:rows[1]?(rows[0].bottom+rows[1].top)/2:bottom+24}];
+ let side=start;
  for(let i=1;i<rows.length;i++){
   const before=points.at(-1).y;
   if(rows[i].top-rows[i-1].bottom>=30){
@@ -113,4 +114,14 @@ export function clearedFirstTurn(points,index,duck,margin=24){
   return index>i+1||(index===i+1&&Math.hypot(duck.x-b.x,duck.y-b.y)>=Math.min(margin,length*.8));
  }
  return false;
+}
+
+export function randomDuckRoute(random=Math.random){
+ return {startSide:random()<.5?'left':'right',exitSide:random()<.5?'left':'right'};
+}
+export function umbrellaOpeningX(width,viewWidth,duckX,phone){
+ const fromLeft=duckX<width/2;
+ if(phone)return Math.round(width*(fromLeft?.74:.26));
+ const gap=desktopCanopyGap(viewWidth);
+ return Math.max(38,Math.min(width-38,duckX+(fromLeft?gap:-gap)));
 }

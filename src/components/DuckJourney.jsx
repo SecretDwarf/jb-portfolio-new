@@ -1,17 +1,17 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {flushSync} from 'react-dom';
-import {isDuckCovered,isStraightDown,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll,duckTrainBehind,desktopCanopyGap,shouldFollowDownhill,clearedFirstTurn} from './duckTrail.mjs';
+import {isDuckCovered,isStraightDown,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll,duckTrainBehind,shouldFollowDownhill,clearedFirstTurn,randomDuckRoute,umbrellaOpeningX} from './duckTrail.mjs';
 import FallingPixels from './FallingPixels';
 import {Pine} from './ArcadeForest';
 
 const speed=155;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function trail(page,list){
+function trail(page,list,choice){
  const base=page.getBoundingClientRect();
  return planDuckTrail(base.width,[...list.querySelectorAll(':scope > section, :scope > aside')].map(el=>{
   const b=el.getBoundingClientRect();
   return {kind:el.classList.contains('selected-work')?'work':el.classList.contains('modern-about')?'about':null,left:b.left-base.left,top:b.top-base.top,right:b.right-base.left,bottom:b.bottom-base.top};
- }),window.matchMedia('(max-width:700px)').matches);
+ }),window.matchMedia('(max-width:700px)').matches,choice);
 }
 function PineHideout(){return <svg className="journey-house journey-pine-house" viewBox="0 0 112 76" aria-hidden="true" shapeRendering="crispEdges">
  <path d="M16 68h80v4H16zM26 72h60v3H26z" fill="var(--hideout-floor)"/>
@@ -58,16 +58,19 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
   let frame=0,last=0,dropTimer,pageTop=0,scrollCarry=0,intro=null;
   const calm=window.matchMedia('(prefers-reduced-motion: reduce)');
   const measure=()=>{
-   const base=page.current.getBoundingClientRect(),points=trail(page.current,list.current),g=game.current;
+   const g=game.current;g.route??=randomDuckRoute();
+   const base=page.current.getBoundingClientRect(),points=trail(page.current,list.current,g.route);
    if(!points.length)return;
    pageTop=base.top+window.scrollY;
    const initial=!g.duck;
    setLaneWidth(Math.round(base.width));g.points=points;g.index=Math.min(g.index,points.length-1);
    if(initial){
     g.duck=points[0];
-    if(pair){g.track=[{x:Math.max(14,g.duck.x-24),y:g.duck.y},g.duck];setFollowers(duckTrainBehind(g.track,ducklings));}
+    const headingLeft=points[1]?.x<g.duck.x;
+    g.facingLeft=headingLeft;setFacingLeft(headingLeft);
+    if(pair){g.track=[{x:Math.max(14,Math.min(base.width-14,g.duck.x+(headingLeft?24:-24))),y:g.duck.y},g.duck];setFollowers(duckTrainBehind(g.track,ducklings));}
     const phone=window.matchMedia('(max-width:700px)').matches;
-    const landing=phone?Math.round(base.width*.74):Math.min(base.width-38,g.duck.x+desktopCanopyGap(window.innerWidth));
+    const landing=umbrellaOpeningX(base.width,window.innerWidth,g.duck.x,phone);
     g.umbrella={x:landing,y:g.duck.y-(phone?42:64)};
     if(phone||replay){
      const screen=window.visualViewport;
