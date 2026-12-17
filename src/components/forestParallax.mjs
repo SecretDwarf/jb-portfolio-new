@@ -1,4 +1,4 @@
-const depth={sky:18,ridge:42,woodland:74,foreground:116};
+const depth={sky:18,mountain:29,ridge:42,woodland:74,foreground:116};
 export function forestDepthOffsets(scrollY,viewportHeight,reducedMotion=false){
  const y=Number.isFinite(scrollY)?Math.max(0,scrollY):0;
  const h=Number.isFinite(viewportHeight)&&viewportHeight>0?viewportHeight:720;

@@ -797,3 +797,19 @@
 .style-studio:not(.modern-dark) .terminal-receipt :is(p,span){color:#20574b}
 .style-studio:not(.modern-dark) .terminal-prompt i{background:#20574b}
 .modern-shell .footer-view-buttons button{min-height:44px}
+
+/* The halo, beams, and disc share the same SVG center (32,32). */
+.arcade-forest .arcade-forest-sun{overflow:visible;filter:none}
+.arcade-sun-disc{filter:drop-shadow(0 0 10px #ffdb8599)}
+.arcade-forest{
+ --mountain-back:#9ebdcb;--mountain-main:#7599ac;--mountain-shadow:#5e8099;--mountain-snow:#fcf6dc;--mountain-ice:#d9e9ee;
+}
+.arcade-forest[data-forest-scene="night"]{
+ --mountain-back:#405479;--mountain-main:#455d83;--mountain-shadow:#344b74;--mountain-snow:#c9d6ef;--mountain-ice:#99add6;
+}
+.arcade-forest-mountains{
+ position:absolute;left:0;bottom:-118px;width:100%;height:calc(min(72vh,640px) + 118px);
+ transform:translate3d(0,var(--forest-depth-mountain,0),0);will-change:transform;
+}
+@media(max-width:700px){.arcade-forest-mountains{height:calc(58vh + 118px)}}
+@media(prefers-reduced-motion:reduce){.arcade-forest-mountains{transform:none;will-change:auto}}

@@ -1,4 +1,4 @@
-import React,{useEffect,useRef} from 'react';
+import React,{useEffect,useId,useRef} from 'react';
 import {forestDepthOffsets} from './forestParallax.mjs';
 
 const pines=[[10,135,3.2],[50,168,2.1],[90,146,2.45],[128,177,1.4],[182,193,1.2],[218,184,1.25],[257,168,1.75],[296,188,1.55],[325,143,2.55],[362,134,3.3]];
@@ -20,6 +20,7 @@ function FlyingDuck({x,y,scale}){
 }
 
 function ForestSky({dark}){
+ const glow=useId();
  return <div className="arcade-forest-sky">
   {dark?<><div className="arcade-night-haze"/>
    <svg className="arcade-night-stars" viewBox="0 0 360 100" preserveAspectRatio="none" shapeRendering="crispEdges">{stars.map(([x,y,d],i)=>d>2?<path key={x} d={`M${x-d} ${y}h${d*2}v1h-${d*2}z M${x} ${y-d}h1v${d*2}h-1z`} fill="var(--forest-star)" opacity={i%3?.55:.9}/>:<rect key={x} x={x} y={y} width={d} height={d} fill="var(--forest-star)" opacity=".55"/>)}</svg>
@@ -27,10 +28,21 @@ function ForestSky({dark}){
     <path fill="var(--forest-moon)" d="M30 6h13v3h-6v5h-6v8h-4v15h4v8h6v4h11v-3h7v6h-5v4h-8v4H25v-4h-8v-5h-5v-9H8V22h4v-8h6v-4h12z"/>
     <path d="M11 23h5v7h-2v8h-3zm7 24h5v6h-5zm12 9h9v2h-9z" fill="#a8b6eb" opacity=".55"/>
    </svg></>:<>
-   <div className="arcade-forest-glow"><i/><i/><i/></div>
-   <svg className="arcade-forest-sun" viewBox="0 0 64 64" shapeRendering="crispEdges">
+   <svg className="arcade-forest-sun" viewBox="0 0 64 64">
+    <defs><radialGradient id={glow} gradientUnits="userSpaceOnUse" cx="32" cy="32" r="145">
+     <stop stopColor="#fff1a8" stopOpacity=".76"/><stop offset=".32" stopColor="#ffdd83" stopOpacity=".36"/><stop offset="1" stopColor="#ffd36d" stopOpacity="0"/>
+    </radialGradient></defs>
+    <circle cx="32" cy="32" r="145" fill={`url(#${glow})`}/>
+    <g className="arcade-sun-rays" fill="#fff1ad">
+     <path d="M32 32-260 158-220 190Z" opacity=".27"/>
+     <path d="M32 32-167 239-119 242Z" opacity=".31"/>
+     <path d="M32 32-55 248-12 250Z" opacity=".25"/>
+     <path d="M32 32 93 221 126 226Z" opacity=".18"/>
+    </g>
+    <g className="arcade-sun-disc" shapeRendering="crispEdges">
     <path fill="var(--forest-sun)" d="M26 12h12v4h8v5h5v8h4v6h-4v8h-5v5h-8v4H26v-4h-8v-5h-5v-8H9v-6h4v-8h5v-5h8z"/>
     <path fill="var(--forest-sun)" d="M30 0h4v8h-4zm0 56h4v8h-4zM0 30h7v4H0zm57 0h7v4h-7zM8 8h5v5H8zm43 43h5v5h-5zM8 51h5v5H8zm43-43h5v5h-5z" opacity=".72"/>
+    </g>
    </svg></>}
  </div>;
 }
@@ -54,6 +66,13 @@ export default function ArcadeForest({celebrate,flight=0,raining=false,dark=fals
  },[]);
  return <div ref={root} data-forest-scene={dark?'night':'day'} className={'arcade-forest'+(celebrate?' arcade-forest-reveal':'')+(raining?' arcade-forest-raining':'')} aria-hidden="true">
   <ForestSky dark={dark}/>
+  <svg className="arcade-forest-mountains" viewBox="0 0 360 204" preserveAspectRatio="none" shapeRendering="crispEdges">
+   <path fill="var(--mountain-back)" d="M0 164h19v-8h9v-9h10v-11h8v-10h8v-11h7v-11h8v-10h6v-10h10v9h7v11h10v7h8v10h12v8h12v9h14v8h17v7h16v-4h10v-9h8v-11h10v-9h9v-10h8v-13h8v-8h13v10h9v11h10v9h9v10h12v7h14v8h14v10h10v7h20v8h5v27H0z"/>
+   <path fill="var(--mountain-main)" d="M0 173h27v-8h15v-10h12v-9h7v-11h8v-12h7v-12h8V99h8V86h7V74h6V62h7V49h5V39h9v9h7v12h8v12h9v11h10v11h9v9h9v13h13v9h12v10h14v7h15v8h16v10h22v11h27v8h45v13h18v12H0z"/>
+   <path fill="var(--mountain-shadow)" d="M123 39h3v9h7v12h8v12h9v11h10v11h9v9h9v13h13v9h12v10h14v7h15v8h16v10h22v11h27v8h45v13h-67v-8h-33v-9h-19v-8h-16v-10h-18v-9h-11v-11h-9v-9h-11v-9h-7v-13h-8V92h-8V80h-8V68h-6V56h-5z"/>
+   <path fill="var(--mountain-snow)" d="M117 39h9v9h7v12h8v12h9v11h10v11h-7v-5h-10v6h-6v-8h-8v-9h-6V67h-8v11h-8v10h-7v-8h-6v4h6V73h5V62h7V49h5z"/>
+   <path fill="var(--mountain-ice)" d="M123 39h3v9h7v12h8v12h9v11h10v11h-7v-5h-10v6h-6v-8h-8v-9h-6V67h-4v-9h-1V49h5z"/>
+  </svg>
   <svg className="arcade-forest-ridge" viewBox="0 0 360 204" preserveAspectRatio="none" shapeRendering="crispEdges">
    <path fill="var(--forest-far)" d="M0 130h14v-8h19v10h21v-9h21v12h24v12h26v9h27v-7h24v6h43v-7h30v-13h24v6h10v-17h25v7h15v-15h37v88H0z"/>
   </svg>
