@@ -1,0 +1,19 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {planDuckTrail} from '../src/components/duckTrail.mjs';
+test('desktop crosses the gap without crossing the cards',()=>{
+ const cards=[{kind:'hero',left:100,right:900,top:30,bottom:510},{kind:'work',left:36,right:475,top:564,bottom:814},{kind:'about',left:525,right:964,top:564,bottom:814},{left:36,right:964,top:868,bottom:1130}];
+ const pts=planDuckTrail(1000,cards);
+ assert.deepEqual(pts.slice(0,3),[{x:19,y:537},{x:500,y:537},{x:500,y:841}]);
+ assert.equal(pts.at(-1).y,1225);
+ // Sample each leg, including corners, with the 16px horizontal radius of the sprite.
+ for(let i=1;i<pts.length;i++)for(let k=0;k<=100;k++){
+  const a=pts[i-1],b=pts[i],x=a.x+(b.x-a.x)*k/100,y=a.y+(b.y-a.y)*k/100;
+  assert.ok(cards.every(c=>y+13<c.top||y-13>c.bottom||x+16<c.left||x-16>c.right));
+ }
+});
+test('stacked cards keep the original outside aisle',()=>{
+ const cards=[{left:32,right:328,top:0,bottom:350},{kind:'work',left:32,right:328,top:405,bottom:640},{kind:'about',left:32,right:328,top:695,bottom:874}];
+ const pts=planDuckTrail(360,cards);
+ assert.equal(pts[0].x,18); assert.equal(pts[1].x,18); assert.deepEqual(pts.at(-1),{x:180,y:969});
+});
