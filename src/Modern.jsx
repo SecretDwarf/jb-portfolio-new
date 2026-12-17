@@ -1,7 +1,7 @@
 import ArcadeForest from './components/ArcadeForest';
 import {checkerHoldMs,checkerEraseMs,checkerPhase} from './components/checkerSweep.mjs';
 import React,{useEffect,useState,lazy,Suspense} from 'react';
-import {Link,NavLink,Route,Routes,useLocation} from 'react-router-dom';
+import {Link,NavLink,Route,Routes,useLocation,useNavigate} from 'react-router-dom';
 import resume from './assets/JacobBriggsResume.pdf';
 import logo from './assets/JB.png';
 import {TypeAnimation} from 'react-type-animation';
@@ -10,6 +10,7 @@ import ResumePlay from './components/ResumePlay';
 import DuckJourney from './components/DuckJourney';
 import './modern.css';
 import projectPreviews from './projectPreviews';
+import {isSneekePreview,sneekePreviewUrl,withoutSneeke} from './portfolioNavigation.mjs';
 
 const Sneeke=lazy(()=>import('./Sneeke').then(m=>({default:m.Sneeke})));
 const github='https://github.com/SecretDwarf';
@@ -127,16 +128,16 @@ function DashboardPreview(){
    </dialog>
  </div>;
 }
-function ProjectMedia({project:p,mode,launch,onClip}){
+function ProjectMedia({project:p,onClip}){
  const [failed,setFailed]=useState(false);
  const image=p.preview?projectPreviews[p.preview]:p.image;
- const play=p.game&&mode==='arcade';
+ const play=p.game===true;
  const target=p.live||p.code;
  const label=play?'Play Sneeke':p.video||p.live?p.previewLabel:p.code?(p.repoOnly?'View GitHub repository':p.preview==='noteo'?'View MIDI demo source':'View GitHub source'):p.privateSource?'Private repository':p.preview?'Project preview':'No public preview';
  const contents=<>{image&&!failed?<img className={'project-card-image'+(p.art==='brick'?' project-brick-image':'')} src={image} alt={p.imageAlt||(p.preview==='noteo'?'MIDI piano keyboard demo':p.preview==='sneeke'?'Sneeke browser adaptation':p.name+' project preview')} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>:p.art==='style'?<div className="project-style-art"><strong>Style Stage</strong><span>CSS / Sass</span><div><i/><i/><i/></div></div>:<div className="project-card-placeholder"><img src={logo} alt="" aria-hidden="true"/><span>{p.video||p.live?'Demo available':p.code?'Source available':'Preview not available'}</span></div>}<span className="project-card-hover">{label}{(target||play)&&' ↗'}</span></>;
  const className='project-card-media'+(target||play||p.video?' project-card-link':'');
  if(p.video)return <button type="button" className={className+' project-video-media'} onClick={()=>onClip(p)} aria-label={p.name+': '+p.previewLabel}>{contents}<span className="project-video-play" aria-hidden="true">▶</span></button>;
- if(play)return <button type="button" className={className} onClick={()=>launch(false)} aria-label="Play Sneeke">{contents}</button>;
+ if(play)return <Link className={className} to={sneekePreviewUrl} aria-label="Sneeke: play browser preview">{contents}</Link>;
  if(target)return <a className={className} href={target} target="_blank" rel="noreferrer" aria-label={p.name+': '+(p.live||p.repoOnly?label:'view source')}>{contents}</a>;
  return <div className={className}>{contents}</div>;
 }
@@ -145,7 +146,7 @@ function VideoClip({project,onClose}){
  useEffect(()=>{dialog.current?.showModal();},[]);
  return <dialog ref={dialog} className="project-video-dialog" aria-labelledby="project-video-title" onClose={onClose} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close();}}><div className="project-video-heading"><div><h2 id="project-video-title">{project.name}</h2><p>Gameplay demo · 1:00–2:12</p></div><button type="button" aria-label="Close gameplay clip" onClick={()=>dialog.current.close()}>×</button></div><iframe title={project.name+' gameplay, 1:00 to 2:12'} src={'https://www.youtube-nocookie.com/embed/'+project.video+'?start=60&end=132&autoplay=1&rel=0'} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/><a href={'https://www.youtube.com/watch?v='+project.video+'&t=60s'} target="_blank" rel="noreferrer">Watch original video from 1:00 on YouTube ↗</a></dialog>;
 }
-function Projects({launch,mode}){
+function Projects(){
  const list=React.useRef(null),[clip,setClip]=useState(null);
  useEffect(()=>{
   if(!list.current||window.matchMedia('(prefers-reduced-motion: reduce)').matches||!window.IntersectionObserver)return;
@@ -153,7 +154,7 @@ function Projects({launch,mode}){
   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('reveal-visible');observer.unobserve(entry.target);}}),{threshold:.12});
   items.forEach(el=>observer.observe(el));return()=>{observer.disconnect();items.forEach(el=>el.classList.remove('reveal-pending'));};
  },[]);
- return <main className="modern-main modern-page"><h1>Selected work<span className="modern-dot">.</span></h1><p className="modern-intro">Projects spanning web development, automation, research and games.</p><section ref={list} className="modern-projects" aria-label="Project portfolio">{projectList.map((p,i)=><article key={p.name} style={{"--card-delay":(i%3)*90+"ms"}}>{p.dashboard?<DashboardPreview/>:<ProjectMedia project={p} mode={mode} launch={launch} onClip={setClip}/>}<div className="project-card-main"><p className="modern-kicker">{p.type}</p><h2>{p.name}</h2><p>{p.desc}</p></div><div className="modern-project-links">{p.privateSource&&<span className="project-private-source">Private repository</span>}{p.video&&<button type="button" onClick={()=>setClip(p)}>Play 1:00–2:12 ↗</button>}{p.live&&<a href={p.live} target="_blank" rel="noreferrer">{p.previewLabel} ↗</a>}{p.game&&mode==="arcade"&&<button type="button" onClick={()=>launch(false)}>Play Sneeke ↗</button>}{p.code&&<a className="project-github" href={p.code} target="_blank" rel="noreferrer" aria-label={(p.repoOnly?'GitHub repository for ':'GitHub source for ')+p.name} title={p.repoOnly?'GitHub repository':'GitHub source'}><ContactIcon kind="github"/></a>}</div></article>)}</section>{clip&&<VideoClip project={clip} onClose={()=>setClip(null)}/>}</main>;
+ return <main className="modern-main modern-page"><h1>Selected work<span className="modern-dot">.</span></h1><p className="modern-intro">Projects spanning web development, automation, research and games.</p><section ref={list} className="modern-projects" aria-label="Project portfolio">{projectList.map((p,i)=><article key={p.name} style={{"--card-delay":(i%3)*90+"ms"}}>{p.dashboard?<DashboardPreview/>:<ProjectMedia project={p} onClip={setClip}/>}<div className="project-card-main"><p className="modern-kicker">{p.type}</p><h2>{p.name}</h2><p>{p.desc}</p></div><div className="modern-project-links">{p.privateSource&&<span className="project-private-source">Private repository</span>}{p.video&&<button type="button" onClick={()=>setClip(p)}>Play 1:00–2:12 ↗</button>}{p.live&&<a href={p.live} target="_blank" rel="noreferrer">{p.previewLabel} ↗</a>}{p.game&&<Link to={sneekePreviewUrl}>Play Sneeke ↗</Link>}{p.code&&<a className="project-github" href={p.code} target="_blank" rel="noreferrer" aria-label={(p.repoOnly?'GitHub repository for ':'GitHub source for ')+p.name} title={p.repoOnly?'GitHub repository':'GitHub source'}><ContactIcon kind="github"/></a>}</div></article>)}</section>{clip&&<VideoClip project={clip} onClose={()=>setClip(null)}/>}</main>;
 }
 function Resume({mode}){return <main className="modern-main modern-page modern-resume-page"><h1>{mode==="minimal"?"Résumé":"Resume"}<span className="modern-dot">.</span></h1><div className="modern-actions"><a className="modern-primary portfolio-action" href={resume} download="Jacob-Briggs-Resume.pdf"><ActionGlyph type="download"/><span>Download PDF</span></a><a className="modern-secondary portfolio-action" href={resume} target="_blank" rel="noreferrer"><ActionGlyph type="open"/><span>Open PDF</span></a><PortfolioLinkedIn/></div><section className="modern-resume"><div><h2>Experience</h2><h3>BYU–Idaho</h3><p>Student Mentor, Teaching Assistant & Web Development Tutor · Apr 2023 – Aug 2024</p><p>Mentored approximately 90 students, developed course resources, and taught JavaScript, React, APIs and graphic design. Vice President, Web Development Society.</p><h3>Full-Time Missionary</h3><p>Volunteer service · Dallas, Texas · Sep 2024 – Sep 2026</p><h2>Education</h2><h3>B.S. Software Engineering</h3><p>Brigham Young University–Idaho · 2022–July 2024</p><p>Software Design & Web Full-Stack certificates · GPA 3.7.</p></div><aside><h2>Technical skills</h2><ul>{skills.map(s=><li key={s}>{s}</li>)}</ul><p><strong>Spanish:</strong> Advanced proficiency</p><h2>Recognition</h2><p>1st place, HackUSU beginner video game design (2023)</p><p>Led the BPA website design team: second in Idaho and sixth nationally (2023)</p></aside></section>{mode==='arcade'&&<ResumePlay/>}</main>;}
 function SnakeIcon(){return <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter"><path d="M5 25h15V17H8V7h16"/><rect x="23" y="4" width="6" height="6" fill="currentColor" stroke="none"/><rect x="26" y="5" width="1.5" height="1.5" fill="var(--surface)" stroke="none"/></svg>;}
@@ -211,13 +212,16 @@ function ViewModeButtons({mode,onMode,footer=false}){
  </div>;
 }
 export default function Modern({dark,mode,onTheme,onMode}) {
- const [playing,setPlaying]=useState(null);const logoClicks=React.useRef({count:0,time:0});const secret=e=>{if(mode==='arcade')return;const now=Date.now();const n=logoClicks.current;logoClicks.current={count:now-n.time<1100?n.count+1:1,time:now};if(logoClicks.current.count>=3){e.preventDefault();logoClicks.current.count=0;setPlaying({thanks:false});}};const launch=(thanks=false)=>setPlaying({thanks:thanks===true});const {pathname}=useLocation();useEffect(()=>setPlaying(null),[pathname]);
- const page=<Routes><Route path="/" element={<Home mode={mode} launch={launch} onMode={onMode} dark={dark}/>}/><Route path="/portfolio" element={<Projects launch={launch} mode={mode}/>}/><Route path="/resume" element={<Resume mode={mode}/>}/><Route path="/contact" element={<Contact launch={launch} mode={mode}/>}/><Route path="*" element={<main className="modern-main modern-page"><h1>Page not found.</h1><Link to="/">Back home</Link></main>}/></Routes>;
+ const [playing,setPlaying]=useState(null);const logoClicks=React.useRef({count:0,time:0});const secret=e=>{if(mode==='arcade')return;const now=Date.now();const n=logoClicks.current;logoClicks.current={count:now-n.time<1100?n.count+1:1,time:now};if(logoClicks.current.count>=3){e.preventDefault();logoClicks.current.count=0;setPlaying({thanks:false});}};const launch=(thanks=false)=>setPlaying({thanks:thanks===true});const location=useLocation(),navigate=useNavigate(),{pathname}=location;
+ const preview=isSneekePreview(location);
+ const closeGame=()=>{setPlaying(null);if(preview)navigate(withoutSneeke(location),{replace:true});};
+ useEffect(()=>setPlaying(null),[pathname]);
+ const page=<Routes><Route path="/" element={<Home mode={mode} launch={launch} onMode={onMode} dark={dark}/>}/><Route path="/portfolio" element={<Projects/>}/><Route path="/resume" element={<Resume mode={mode}/>}/><Route path="/contact" element={<Contact launch={launch} mode={mode}/>}/><Route path="*" element={<main className="modern-main modern-page"><h1>Page not found.</h1><Link to="/">Back home</Link></main>}/></Routes>;
  return <div className={'modern-shell style-'+mode+(dark?' modern-dark':'')}>
   <header className="modern-nav"><Link to="/" className="modern-brand" onClick={secret} aria-label="Jacob Briggs home"><img className="jb-logo" src={logo} alt=""/></Link><nav aria-label="Main navigation"><NavLink to="/portfolio">Projects</NavLink><NavLink to="/resume">{mode==="minimal"?"Résumé":"Resume"}</NavLink><NavLink to="/contact">Contact</NavLink></nav><div className="modern-toggles"><button className="theme-switch" type="button" role="switch" aria-label="Night mode" aria-checked={dark} title={dark?"Switch to day mode":"Switch to night mode"} onClick={onTheme}><span className="theme-switch-day"><SunMoon dark={true}/></span><span className="theme-switch-night"><SunMoon dark={false}/></span><span className="theme-switch-thumb" aria-hidden="true"/></button><ViewModeButtons mode={mode} onMode={onMode}/></div></header>
   {mode==='studio'?<StudioWorkspace dark={dark}>{page}</StudioWorkspace>:page}
   <footer className="modern-footer"><Link className="footer-logo" to="/" aria-label="Jacob Briggs home"><img className="jb-logo" src={logo} alt=""/> <span>Jacob Briggs</span></Link>{pathname!=='/'&&<div className="footer-design-options"><span className="footer-design-label">Site style</span><ViewModeButtons mode={mode} onMode={onMode} footer/></div>}<nav className="portfolio-social-links" aria-label="Professional profiles"><PortfolioLinkedIn className="footer-link"/><a className="footer-link" href={github} target="_blank" rel="noreferrer"><ContactIcon kind="github"/><span>GitHub</span></a></nav></footer>
-  {playing&&<Suspense fallback={<div role="status">Loading Sneeke…</div>}><Sneeke arcade={mode==='arcade'} thanks={playing.thanks} onClose={()=>setPlaying(null)}/></Suspense>}
+  {(preview||playing)&&<Suspense fallback={<div role="status">Loading Sneeke…</div>}><Sneeke arcade={preview||mode==='arcade'} thanks={playing?.thanks??false} onClose={closeGame}/></Suspense>}
  </div>;
 }
 
