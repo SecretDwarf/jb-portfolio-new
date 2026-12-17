@@ -52,3 +52,9 @@ export function advance(state,requested,random=Math.random) {
   if(!fruit)return {...start(state.level+1,total,random),status:'ready'};
   return {...state,body,direction,total,score,fruit};
 }
+
+// Convert a normalized controller displacement to the closest cardinal direction.
+export function steerDirection(x,y,deadZone=.22) {
+  if(!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x,y)<deadZone)return null;
+  return Math.abs(x)>=Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');
+}
