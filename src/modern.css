@@ -435,3 +435,40 @@
 .selected-work li span{color:var(--quiet);font-size:12px}
 .selected-work .modern-primary{align-self:flex-start}
 @media(max-width:700px){.style-minimal .site-preview{padding:38px 27px}.style-minimal .home-resume-actions{gap:12px}}
+
+
+/* Original portfolio cards: 16:9 media, hover reveal, content, GitHub action. */
+.style-minimal{--card-bg:#fffefa;--card-media:#e4e7e5;--card-border:#cdd3d2;--card-shadow:0 5px 14px #192b3510}
+.style-minimal.modern-dark{--card-bg:#202e37;--card-media:#304451;--card-border:#405765;--card-shadow:0 5px 14px #0003}
+.style-arcade{--card-bg:#e1eeff;--card-media:#b9d5f7;--card-border:#1067c5;--card-shadow:4px 4px 0 #1067c5}
+.style-arcade.modern-dark{--card-bg:#081c32;--card-media:#12385c;--card-border:#1589ff;--card-shadow:4px 4px 0 #1589ff}
+.style-studio{--card-bg:#eaf1fa;--card-media:#cbd9eb;--card-border:#9eb5cd;--card-shadow:0 6px 14px #17335a16}
+.style-studio.modern-dark{--card-bg:#14243b;--card-media:#1e3451;--card-border:#365575;--card-shadow:0 6px 14px #0003}
+.modern-shell .modern-projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border:0;align-items:stretch}
+.modern-shell .modern-projects article:nth-child(n){background:var(--card-bg);border:1px solid var(--card-border);border-radius:5px;padding:0;overflow:hidden;min-height:0;box-shadow:var(--card-shadow);align-items:stretch;min-width:0}
+.modern-shell.style-arcade .modern-projects article:nth-child(n){border:2px solid var(--card-border);border-radius:0}
+.modern-shell.style-studio .modern-projects article:nth-child(n){border-radius:4px;border-top:3px solid var(--accent)}
+.modern-projects .project-card-media{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;width:100%;padding:0;border:0;border-radius:0;background:var(--card-media);color:var(--fg);text-align:center;isolation:isolate}
+.modern-projects .project-card-media.project-card-link{cursor:pointer}
+.project-card-image,.project-card-placeholder{width:100%;height:100%;display:block;object-fit:cover;transition:opacity .4s ease,transform .4s ease}
+.project-card-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--quiet);font-size:12px}
+.project-card-placeholder img{width:48px;height:48px;object-fit:contain;opacity:.65}
+.modern-dark .project-card-placeholder img{filter:invert(1)}
+.project-card-hover{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;opacity:0;transition:opacity .4s ease;color:var(--fg);font-size:15px;font-weight:700;background:color-mix(in srgb,var(--card-media) 35%,transparent);pointer-events:none}
+.modern-projects article:is(:hover,:focus-within) .project-card-hover{opacity:1}
+.modern-projects article:is(:hover,:focus-within) :is(.project-card-image,.project-card-placeholder){opacity:.25;transform:scale(1.035)}
+.modern-projects .project-card-media:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+.modern-projects .project-card-main{padding:18px 18px 8px;flex:1;opacity:1!important;min-width:0}
+.modern-projects .project-card-main h2{font-size:clamp(19px,2vw,24px);margin:8px 0;overflow-wrap:anywhere}
+.style-arcade .modern-projects .project-card-main h2{font-size:clamp(12px,1.15vw,16px);line-height:1.7}
+.style-studio .modern-projects .project-card-main h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.modern-projects .project-card-main p:not(.modern-kicker){font-size:14px;line-height:1.65;margin:8px 0 0}
+.modern-projects .modern-project-links{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:52px;padding:4px 18px 13px;transform:none!important;flex-wrap:wrap}
+.modern-projects .modern-project-links .project-github{margin-left:auto;display:grid;place-items:center;min-width:42px;min-height:42px;text-decoration:none;border:1px solid var(--card-border);border-radius:50%}
+.modern-projects .project-github svg{width:20px;height:20px}
+.modern-projects .project-github:hover{background:var(--card-media)}
+.style-arcade .modern-projects .project-github{border-radius:0}
+@media(max-width:960px){.modern-shell .modern-projects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.modern-shell .modern-projects{grid-template-columns:1fr;gap:22px}}
+@media(hover:none){.project-card-link .project-card-hover{inset:auto 0 0;opacity:1;background:var(--card-bg);padding:8px;font-size:12px}.modern-projects article:is(:hover,:focus-within) :is(.project-card-image,.project-card-placeholder){opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.project-card-image,.project-card-placeholder,.project-card-hover{transition:none!important;transform:none!important}.modern-projects article.reveal-pending{opacity:1}}

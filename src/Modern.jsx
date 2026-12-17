@@ -7,6 +7,7 @@ import ContactForm from './components/ContactForm';
 import ResumePlay from './components/ResumePlay';
 import DuckRain from './components/DuckRain';
 import './modern.css';
+import projectPreviews from './projectPreviews';
 
 const FallingPixels=lazy(()=>import('./components/FallingPixels'));
 const Sneeke=lazy(()=>import('./Sneeke').then(m=>({default:m.Sneeke})));
@@ -14,16 +15,16 @@ const github='https://github.com/SecretDwarf';
 const linkedin='https://www.linkedin.com/in/jacob-briggs-541b27253';
 const email='mailto:Briggsjjacob@gmail.com';
 const projectList=[
-  {name:'Código Sión',type:'Research platform · In development',desc:'Spanish-language digital library with intelligent search, editorial workflows and AI integration.'},
-  {name:'Sneeke',type:'Python / Pygame · HackUSU 2023',desc:'Award-winning maze arcade game, co-developed with Warren Hewlett. Procedurally generated corridors and progressive levels.',code:github+'/sneeke',game:true},
+  {name:'Código Sión',preview:'codigo',live:'https://codigosion.jacobbriggs.us',previewLabel:'Visit website',type:'Research platform · In development',desc:'Spanish-language digital library with intelligent search, editorial workflows and AI integration.'},
+  {name:'Sneeke',preview:'sneeke',previewLabel:'Browser game preview',type:'Python / Pygame · HackUSU 2023',desc:'Award-winning maze arcade game, co-developed with Warren Hewlett. Procedurally generated corridors and progressive levels.',code:github+'/sneeke',game:true},
   {name:'Computing Society',type:'Web application · 2024',desc:'Scheduling and management web application for BYU–Idaho’s Computing Society.'},
   {name:'Temples API',type:'API / GIS · 2024',desc:'A temple information API and geographical mapping project.',code:github+'/Briggs-Temple-List-API'},
   {name:'Volunteer contact management',type:'Google Sheets automation · 2025–2026',desc:'Contact management and automated volunteer statistics.'},
   {name:'BPA website design',type:'Competition · 2023',desc:'Team website design project that placed second in Idaho and sixth nationally.',code:github+'/BPA-2022-Website-Design-Team'},
   {name:'Cedar Badge',type:'Commissioned site · 2023–2024',desc:'Website for a youth leadership-training program.'},
-  {name:'Noteo',type:'Music education game',desc:'A game project designed to help players learn to read music.',code:github+'/Noteo'},
-  {name:'Llama Adventure',type:'Unity / game development',desc:'Team-led pixel-art game project combining several arcade-inspired gameplay mechanics.',code:'https://github.com/dhodgdon/TheGameIsOver'},
-  {name:'Smoothie company website',type:'Responsive web development',desc:'A class web project extended with responsive styles and persistent order counts.',code:github+'/wdd230/tree/main/Final/Term_Project'},
+  {name:'Noteo',preview:'noteo',previewLabel:'MIDI piano demo',type:'Music education game',desc:'A game project designed to help players learn to read music.',code:github+'/Noteo'},
+  {name:'Llama Adventure',image:'https://i.ytimg.com/vi/c66EMTVGkzo/hqdefault.jpg',live:'https://youtu.be/c66EMTVGkzo',previewLabel:'Watch demo',type:'Unity / game development',desc:'Team-led pixel-art game project combining several arcade-inspired gameplay mechanics.',code:'https://github.com/dhodgdon/TheGameIsOver'},
+  {name:'Smoothie company website',preview:'smoothie',live:'https://secretdwarf.github.io/wdd230/Final/Term_Project/',previewLabel:'Visit website',type:'Responsive web development',desc:'A class web project extended with responsive styles and persistent order counts.',code:github+'/wdd230/tree/main/Final/Term_Project'},
 
 ];
 const skills=['JavaScript','TypeScript','React','Python','C#','C++','HTML & CSS','Git & GitHub','REST APIs','Responsive UI','Vite','Automation'];
@@ -70,6 +71,18 @@ function Home({mode,launch,onMode}){
   else{setRainRound(r=>r+1);setRainOpen(true);setRaining(true);}
  };
  return <main className="modern-main modern-home">{mode==='arcade'&&raining&&<div className="arcade-rain"><Suspense fallback={null}><FallingPixels/></Suspense></div>}<section className="modern-hero"><p className="modern-kicker">Software engineer · Idaho, USA</p>{mode==='studio'&&<div className="studio-code-line" aria-hidden="true"><span>export default</span> <b>function</b> Profile() <i>{'{'}</i></div>}<h1>Jacob<br/>Briggs<span className="modern-dot">.</span></h1>{mode==='arcade'&&<TypeAnimation className="arcade-type" sequence={['Web Developer',1600,'Game Developer',1600,'Software Design',1600,'Collaborator',1600]} repeat={Infinity}/>}<p className="modern-intro">I build practical software for people, from web applications and automation to interactive experiences.</p><div className="modern-actions home-resume-actions"><a className="modern-secondary" href={resume} target="_blank" rel="noreferrer">Open {mode==="minimal"?"résumé":"resume"} ↗</a><a className="modern-secondary" href={resume} download="Jacob_Briggs_Resume.pdf">Download {mode==="minimal"?"résumé":"resume"} ↓</a></div>{mode==='arcade'&&<button type="button" className={'rain-trigger'+(raining?' rain-on':rainOpen?' rain-complete':'')} aria-label={raining?'Stop rain':'Start rain and help the duckling'} aria-pressed={raining} title={raining?'Stop rain':'Help the duckling'} onClick={toggleRain}><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square"><path d="M3 16h26C28 7 23 3 16 3S4 7 3 16Z" fill="currentColor"/><path d="M16 16v10c0 5 8 5 8 0"/><path d="M16 1v2"/></svg><span>{raining?'Stop rain':'Start rain'}</span></button>}</section>{mode==='arcade'&&rainOpen&&<DuckRain key={rainRound} onStart={()=>setRaining(true)} onHappy={()=>setRaining(false)} onDismiss={()=>{setRaining(false);setRainOpen(false);}}/>}<aside className="modern-aside selected-work"><p className="modern-kicker">Portfolio</p><h2>Selected work</h2><p>Explore projects in web development, automation, research and game design.</p><ul><li><strong>Código Sión</strong><span>Digital research platform</span></li><li><strong>Sneeke</strong><span>HackUSU award-winning maze game</span></li><li><strong>Computing Society</strong><span>Web application</span></li></ul><Link className="modern-primary" to="/portfolio">View projects ↗</Link></aside><section className="modern-about"><h2>About</h2><p>I earned my B.S. in Software Engineering at BYU–Idaho in 2024 and mentored approximately 90 students in web development and programming. I enjoy thoughtful interfaces, reliable systems, and making technology useful. My two years of Spanish-speaking volunteer service strengthened my ability to communicate across cultures.</p></section><SitePreview mode={mode} onMode={onMode}/></main>;}
+function ProjectMedia({project:p,mode,launch}){
+ const [failed,setFailed]=useState(false);
+ const image=p.preview?projectPreviews[p.preview]:p.image;
+ const play=p.game&&mode==='arcade';
+ const target=p.live||p.code;
+ const label=play?'Play Sneeke':p.live?p.previewLabel:p.code?(p.preview==='noteo'?'View MIDI demo source':'View source'):'No public preview';
+ const contents=<>{image&&!failed?<img className="project-card-image" src={image} alt={p.preview==='noteo'?'MIDI piano keyboard demo':p.preview==='sneeke'?'Sneeke browser adaptation':p.name+' project preview'} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>:<div className="project-card-placeholder"><img src={logo} alt="" aria-hidden="true"/><span>{p.live?'Demo available':p.code?'Source available':'Preview not available'}</span></div>}<span className="project-card-hover">{label}{(target||play)&&' ↗'}</span></>;
+ const className='project-card-media'+(target||play?' project-card-link':'');
+ if(play)return <button type="button" className={className} onClick={()=>launch(false)} aria-label="Play Sneeke">{contents}</button>;
+ if(target)return <a className={className} href={target} target="_blank" rel="noreferrer" aria-label={p.name+': '+(p.live?label:'view source')}>{contents}</a>;
+ return <div className={className}>{contents}</div>;
+}
 function Projects({launch,mode}){
  const list=React.useRef(null);
  useEffect(()=>{
@@ -78,7 +91,8 @@ function Projects({launch,mode}){
   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('reveal-visible');observer.unobserve(entry.target);}}),{threshold:.12});
   items.forEach(el=>observer.observe(el));return()=>observer.disconnect();
  },[]);
- return <main className="modern-main modern-page"><h1>Selected work<span className="modern-dot">.</span></h1><p className="modern-intro">Projects spanning web development, automation, research and games.</p><section ref={list} className="modern-projects">{projectList.map((p,i)=><article key={p.name} style={{"--card-delay":(i%4)*90+"ms"}}><div className="project-card-main"><p className="modern-kicker">{p.type}</p><h2>{p.name}</h2><p>{p.desc}</p></div><div className="modern-project-links">{p.code&&<a href={p.code} target="_blank" rel="noreferrer">Source ↗</a>}{p.live&&<a href={p.live} target="_blank" rel="noreferrer">Play ↗</a>}{p.game&&mode==="arcade"&&<button onClick={launch}>Play Sneeke ↗</button>}</div></article>)}</section></main>;}
+ return <main className="modern-main modern-page"><h1>Selected work<span className="modern-dot">.</span></h1><p className="modern-intro">Projects spanning web development, automation, research and games.</p><section ref={list} className="modern-projects" aria-label="Project portfolio">{projectList.map((p,i)=><article key={p.name} style={{"--card-delay":(i%3)*90+"ms"}}><ProjectMedia project={p} mode={mode} launch={launch}/><div className="project-card-main"><p className="modern-kicker">{p.type}</p><h2>{p.name}</h2><p>{p.desc}</p></div><div className="modern-project-links">{p.live&&<a href={p.live} target="_blank" rel="noreferrer">{p.previewLabel} ↗</a>}{p.game&&mode==="arcade"&&<button type="button" onClick={()=>launch(false)}>Play Sneeke ↗</button>}{p.code&&<a className="project-github" href={p.code} target="_blank" rel="noreferrer" aria-label={'GitHub source for '+p.name} title="GitHub source"><ContactIcon kind="github"/></a>}</div></article>)}</section></main>;
+}
 function Resume({mode}){return <main className="modern-main modern-page modern-resume-page"><h1>{mode==="minimal"?"Résumé":"Resume"}<span className="modern-dot">.</span></h1><div className="modern-actions"><a className="modern-primary" href={resume} download="Jacob_Briggs_Resume.pdf">Download PDF ↓</a><a className="modern-secondary" href={resume} target="_blank" rel="noreferrer">Open PDF ↗</a></div><section className="modern-resume"><div><h2>Experience</h2><h3>BYU–Idaho</h3><p>Student Mentor, Teaching Assistant & Web Development Tutor · Apr 2023 – Aug 2024</p><p>Mentored approximately 90 students, developed course resources, and taught JavaScript, React, APIs and graphic design. Vice President, Web Development Society.</p><h3>Spanish-speaking missionary</h3><p>Volunteer service · Dallas, Texas · Sep 2024 – Sep 2026</p><h2>Education</h2><h3>B.S. Software Engineering</h3><p>Brigham Young University–Idaho · 2022–July 2024</p><p>Software Design & Web Full-Stack certificates · GPA 3.7.</p></div><aside><h2>Technical skills</h2><ul>{skills.map(s=><li key={s}>{s}</li>)}</ul><h2>Recognition</h2><p>1st place, HackUSU beginner video game design (2023)</p><p>6th nationally, BPA website design (2023)</p></aside></section>{mode==='arcade'&&<ResumePlay/>}</main>;}
 function SnakeIcon(){return <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter"><path d="M5 25h15V17H8V7h16"/><rect x="23" y="4" width="6" height="6" fill="currentColor" stroke="none"/><rect x="26" y="5" width="1.5" height="1.5" fill="var(--surface)" stroke="none"/></svg>;}
 function ContactIcon({kind}){
@@ -137,6 +151,7 @@ export default function Modern({dark,mode,onTheme,onMode}) {
   {playing&&<Suspense fallback={<div role="status">Loading Sneeke…</div>}><Sneeke arcade={mode==='arcade'} thanks={playing.thanks} onClose={()=>setPlaying(null)}/></Suspense>}
  </div>;
 }
+
 
 
 
