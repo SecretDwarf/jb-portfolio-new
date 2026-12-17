@@ -11,7 +11,7 @@ for(let i=0;i<200;i++){
 }
 const base=start();const g={...base,status:'playing',fruit:[1,0]};const eat=advance(g,'right');assert.equal(eat.total,1);assert.equal(eat.body.length,2);
 const level=advance({...g,score:4},'right');assert.equal(level.level,2);assert.equal(level.status,'ready');
-assert.equal(advance({...g,fruit:[2,0]},'up').status,'over');
+assert.deepEqual(advance({...g,fruit:[2,0]},'up').body[0],[1,0]);
 assert.equal(advance({...g,status:'paused'},'right').status,'paused');
 console.log('200 generated mazes checked; fruit, movement, reversal, scoring, level progression, collision, and pause tests passed.');
 
@@ -25,3 +25,13 @@ assert.equal(steerDirection(1,.8),'right');
 assert.equal(steerDirection(NaN,0),null);
 assert.deepEqual(advance({...start(),status:'playing'},steerDirection(0,1)).body[0],[0,1]);
 console.log('Both controller geometries: dead zone, all directions, diagonals and engine movement passed.');
+
+
+const corridor=Array.from({length:SIZE},()=>Array(SIZE).fill(0));
+for(const [x,y] of [[1,1],[2,1],[3,1],[3,2],[3,3]])corridor[y][x]=1;
+let buffered={...start(),grid:corridor,body:[[1,1]],fruit:[3,3],direction:'right',status:'playing'};
+buffered=advance(buffered,'down');assert.deepEqual(buffered.body[0],[2,1]);
+buffered=advance(buffered,'down');assert.deepEqual(buffered.body[0],[3,1]);
+buffered=advance(buffered,'down');assert.deepEqual(buffered.body[0],[3,2]);
+assert.equal(buffered.direction,'down');assert.equal(advance({...buffered,body:[[3,3]],fruit:[1,1]},'down').status,'over');
+console.log('Premature turn buffering and real collision checked.');

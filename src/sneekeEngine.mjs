@@ -41,10 +41,14 @@ export function start(level=1,total=0,random=Math.random) {
 }
 export function advance(state,requested,random=Math.random) {
   if(state.status!=='playing') return state;
-  const direction=dirs[requested]&&requested!==opposite[state.direction]?requested:state.direction;
-  const [dx,dy]=dirs[direction], [x,y]=state.body[0], head=[x+dx,y+dy];
-  const eating=state.fruit&&key(head)===key(state.fruit);
-  if(!state.grid[head[1]]?.[head[0]]||(eating?state.body:state.body.slice(0,-1)).some(p=>key(p)===key(head)))return {...state,status:'over'};
+  const desired=dirs[requested]&&requested!==opposite[state.direction]?requested:state.direction;
+  const [x,y]=state.body[0];
+  const candidate=direction=>{const [dx,dy]=dirs[direction],head=[x+dx,y+dy];const eating=state.fruit&&key(head)===key(state.fruit);const valid=Boolean(state.grid[head[1]]?.[head[0]])&&!(eating?state.body:state.body.slice(0,-1)).some(p=>key(p)===key(head));return {head,eating,valid};};
+  // Buffer premature turns: continue straight until the requested corridor opens.
+  let direction=desired,move=candidate(direction);
+  if(!move.valid&&direction!==state.direction){direction=state.direction;move=candidate(direction);}
+  if(!move.valid)return {...state,status:'over'};
+  const {head,eating}=move;
   const body=[head,...state.body];if(!eating)body.pop();
   const total=state.total+Number(eating),score=state.score+Number(eating);
   if(score>=state.level+4) return {...start(state.level+1,total,random),status:'ready'};
@@ -58,3 +62,4 @@ export function steerDirection(x,y,deadZone=.22) {
   if(!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x,y)<deadZone)return null;
   return Math.abs(x)>=Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');
 }
+

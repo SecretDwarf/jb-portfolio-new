@@ -354,3 +354,34 @@
 .sneeke-console .game-board{width:min(100%,35vh)}
 .console-controller{row-gap:11px}
 @media(max-width:450px){.sneeke-console .game-board{width:min(100%,30vh)}.console-thumbstick{width:78px;height:78px}.thumbstick-cap{width:49px;height:49px}}
+
+
+/* Slowly changing perimeter tiles around the editorial checkerboard. */
+.style-minimal .modern-home{position:relative}
+.checker-outline{position:absolute;inset:34px 36px 54px;display:grid;pointer-events:none;z-index:1}
+.checker-outline span{background:color-mix(in srgb,var(--surface) 91%,var(--fg));opacity:.72;transition:background-color .65s ease}
+.checker-outline span.checker-dark{background:color-mix(in srgb,var(--surface) 72%,var(--fg))}
+@media(max-width:700px){.checker-outline{inset:20px}}
+/* Page-wide duckling route; only the umbrella and dismiss control intercept inputs. */
+.style-arcade .duck-rain{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;z-index:8;pointer-events:none}
+.style-arcade .duck-field{height:150px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;isolation:auto}
+.style-arcade .duck-field::after{display:none}
+.style-arcade .duck-umbrella{pointer-events:auto}
+.style-arcade .duck-umbrella:disabled{pointer-events:none}
+.duck-hud{position:absolute;top:0;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);padding:4px 8px;white-space:normal}
+.style-arcade .duck-hud p{margin:0;font-size:12px}
+.duck-hud button{pointer-events:auto;cursor:pointer;color:var(--fg);background:none;border:0;font-size:20px;line-height:1;min-width:28px;min-height:28px}
+.style-arcade .duck-speech{right:4%;top:56px}
+@media(max-width:700px){.style-arcade .duck-field{height:140px}.duck-hud{max-width:calc(100% - 16px);width:max-content}}
+/* Original-style cascading fade and card hover reveal. */
+.modern-projects article{transition:opacity .5s ease,transform .5s ease,box-shadow .25s ease}
+.modern-projects article.reveal-pending:not(.reveal-visible){opacity:0;transform:translateY(12px)}
+.modern-projects article.reveal-visible{animation:project-card-in .55s both;animation-delay:var(--card-delay,0ms)}
+@keyframes project-card-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.modern-projects .project-card-main{transition:opacity .5s ease}
+.modern-projects article:is(:hover,:focus-within) .project-card-main{opacity:.65}
+.modern-projects .modern-project-links{transition:transform .5s ease}
+.modern-projects article:is(:hover,:focus-within) .modern-project-links{transform:translateY(-4px)}
+@media(prefers-reduced-motion:reduce){.checker-outline span,.modern-projects article,.modern-projects .project-card-main,.modern-projects .modern-project-links{transition:none!important;animation:none!important;opacity:1!important;transform:none!important}}
+
+.modern-contact.contact-quiet{grid-template-columns:minmax(0,680px)}
