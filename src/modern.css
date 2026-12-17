@@ -183,3 +183,15 @@
  .style-arcade .modern-nav nav a{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.modern-shell .resume-fly{animation:none;top:50%;left:50%}.receipt-paper,.receipt-quill,.terminal-prompt i{animation:none}}
+
+/* Optional weather: the page is still until the umbrella control is activated. */
+.style-arcade .arcade-rain{opacity:.48}
+.modern-shell .rain-trigger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:24px;padding:8px 13px;color:var(--accent);border:1px solid var(--line);background:var(--bg);font-size:11px;cursor:pointer}
+.rain-trigger svg{width:26px;height:26px;transform-origin:50% 75%;animation:rain-invitation 4.8s ease-in-out infinite}
+.rain-trigger span{font-family:"Press Start 2P",monospace;font-size:9px}
+.rain-trigger.rain-on svg{animation:none}
+.rain-trigger:hover,.rain-trigger:focus-visible{border-color:var(--accent)}
+@keyframes rain-invitation{0%,72%,100%{transform:rotate(0)}76%,84%{transform:rotate(-13deg)}80%,88%{transform:rotate(13deg)}92%{transform:rotate(0)}}
+.style-arcade .duck-rain{margin-top:-24px}
+@media(prefers-reduced-motion:reduce){.rain-trigger svg{animation:none}}
+.rain-trigger.rain-complete svg{animation:none}
