@@ -574,3 +574,33 @@
 .style-arcade .modern-home .home-resume-actions>a{font-size:clamp(.58rem,1.1vw,.76rem)}
 .style-studio .modern-shell .portfolio-action,.modern-shell.style-studio .portfolio-action{border-radius:3px}
 @media(max-width:490px){.modern-home .home-resume-actions>a.portfolio-action{gap:.25em}.modern-home .home-resume-actions>a.portfolio-action svg{width:.9em;height:.9em}.style-arcade .modern-home .home-resume-actions{gap:9px}}
+
+
+/* Standalone portfolio dashboard demo, independent of the site theme. */
+.dashboard-project-preview .dashboard-preview-controls{display:flex;gap:8px;padding:10px 13px 0}
+.dashboard-preview-controls button{font:inherit;font-size:.82rem;color:var(--fg);background:var(--card-bg);border:1px solid var(--card-border);padding:.4rem .8rem;border-radius:4px;cursor:pointer}
+.dashboard-preview-controls button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -2px var(--accent);font-weight:750}
+.dashboard-preview-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dashboard-preview-dialog img{display:block;width:100%;height:auto;border-radius:4px}
+
+.modern-projects .project-brick-image{object-fit:contain;background:#000}
+
+/* The pointer can preview dark mode without changing the rest of the site. */
+.modern-projects .dashboard-image-swap{background:#101827}
+.modern-projects .dashboard-image-swap .project-card-image{position:absolute;inset:0;object-fit:contain;opacity:0;transform:none;transition:opacity .18s ease}
+.modern-projects .dashboard-image-swap[data-preview-theme="light"] [data-theme="light"],
+.modern-projects .dashboard-image-swap[data-preview-theme="dark"] [data-theme="dark"]{opacity:1}
+.modern-projects .dashboard-image-swap .project-card-hover{inset:auto 0 0;padding:.35rem .5rem;font-size:.78rem;background:var(--card-bg)}
+@media(prefers-reduced-motion:reduce){.modern-projects .dashboard-image-swap .project-card-image{transition:none}}
+.view-mode-buttons{display:flex;align-items:center;gap:inherit}
+.footer-design-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.footer-design-label{font-size:.76rem;color:var(--quiet)}
+.view-mode-buttons.footer-view-buttons{gap:6px;flex-wrap:wrap}
+.modern-shell .footer-view-buttons button{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;min-height:36px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--quiet);font-size:.77rem;font-weight:600}
+.footer-view-buttons svg{width:15px;height:15px;flex:none}
+.modern-shell .footer-view-buttons button:is(:hover,[aria-pressed="true"]){color:var(--accent);border-color:var(--accent);background:var(--surface)}
+.modern-shell .footer-view-buttons button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.style-arcade .footer-view-buttons button{border-radius:0}
+.style-studio .footer-view-buttons button{border-radius:3px}
+.modern-dark .journey-rain{opacity:.72}
+@media(max-width:700px){.footer-design-options{order:3;width:100%;padding-top:7px}}

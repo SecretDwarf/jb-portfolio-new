@@ -1,12 +1,15 @@
 import React, { useRef, useEffect } from 'react';
 
 // Blue-rain adaptation of the existing CodePen-inspired pixel waterfall.
-export default function FallingPixels() {
- const canvasRef = useRef(null);
+export default function FallingPixels({dark=false}) {
+ const canvasRef = useRef(null), darkMode=useRef(dark);
+ darkMode.current=dark;
  useEffect(()=>{
   const canvas=canvasRef.current, context=canvas.getContext('2d');
   if(!context)return;
-  const particles=[], colors=['#174b91','#2563b9','#3979d0','#58a0ef','#77bafa','#b8ddff'];
+  const particles=[];
+  const day=['#123d75','#19549f','#2f72c2','#4a89d3','#559ce4','#6aafeb'];
+  const night=['#4c97e8','#63abf3','#82c6ff','#75d5fb','#aadfff','#d1eeff'];
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const fingers=new Map();
   let frame=0, width=0,height=0, px=0,py=0,last=0,autoAt=0,pointerAt=0,trailBudget=0,rainBudget=0;
@@ -21,7 +24,7 @@ export default function FallingPixels() {
   };
   const emit=(x,y)=>{
    if(reduced.matches||particles.length>=1600||x<0||x>width||y<0||y>height)return;
-   particles.push({x,y,size:Math.floor(range(2,9)),speed:range(.6,2),accel:range(1.018,1.055),color:colors[Math.floor(range(0,colors.length))]});
+   particles.push({x,y,size:Math.floor(range(2,9)),speed:range(.6,2),accel:range(1.018,1.055),tone:Math.floor(range(0,day.length))});
   };
   const localPoint=(event)=>{
    const bounds=canvas.getBoundingClientRect();
@@ -77,7 +80,7 @@ export default function FallingPixels() {
    for(let i=particles.length-1;i>=0;i--){
     const p=particles[i];p.y+=p.speed*step;p.speed=Math.min(30,p.speed*Math.pow(p.accel,step));
     if(p.y>height){particles.splice(i,1);continue;}
-    context.fillStyle=p.color;context.fillRect(p.x,p.y,p.size,p.size);
+    context.fillStyle=(darkMode.current?night:day)[p.tone];context.fillRect(p.x,p.y,p.size,p.size);
    }
    frame=requestAnimationFrame(animate);
   }
@@ -93,5 +96,5 @@ export default function FallingPixels() {
    window.removeEventListener('resize',resize);
   };
  },[]);
- return <canvas ref={canvasRef} aria-hidden="true"/>;
+ return <canvas ref={canvasRef} aria-hidden="true" data-rain-theme={dark?'night':'day'}/>;
 }
