@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {flushSync} from 'react-dom';
 import {isDuckCovered,isStraightDown,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta,phoneIntroScroll,duckTrainBehind,shouldFollowDownhill,clearedFirstTurn,randomDuckRoute,umbrellaOpeningX} from './duckTrail.mjs';
 import FallingPixels from './FallingPixels';
+import {arcadePrecipitation} from './arcadeWeather.mjs';
 import {Pine} from './ArcadeForest';
 
 const speed=155;
@@ -152,10 +153,10 @@ export default function DuckJourney({page,list,onHappy,onReplay,onDismiss,dark,t
    frame=requestAnimationFrame(tick);
   };frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);clearTimeout(dropTimer);observer.disconnect();window.removeEventListener('pointermove',onCursor);window.removeEventListener('keydown',cancelFromKeyboard);};
  },[]);
- const at=p=>({left:p.x,top:p.y}),quiet=tipsCleared&&phase==='walking',cave=backdrop==='lake';
+ const at=p=>({left:p.x,top:p.y}),quiet=tipsCleared&&phase==='walking',cave=backdrop==='lake',precipitation=arcadePrecipitation(backdrop);
  if(!pos||!umbrella||!finish)return null;
  return <div className={'duck-journey '+(phase==='thanks'?'journey-happy':'')} aria-label="Duckling adventure">
-  {phase!=='thanks'&&<div className="journey-rain" aria-hidden="true"><FallingPixels dark={dark} ambientOnly getWeather={getWeather}/></div>}
+  {phase!=='thanks'&&<div className="journey-rain" aria-hidden="true"><FallingPixels dark={dark} ambientOnly getWeather={getWeather} precipitation={precipitation}/></div>}
   <div className={'journey-family'+(cave?' journey-family-cave':' journey-family-pine')} style={at(finish)} role="img" aria-label={cave?'Duckling family waiting at a cave entrance':'Duckling family waiting at a home under a pine'}>{cave?<CaveHideout/>:<PineHideout/>}<Duck adult/><Duck/><Duck adult/></div>
   <div className={'journey-duck'+(moving&&phase==='walking'?' duck-walking':'')+(facingLeft?' duck-facing-left':'')} style={at(pos)} aria-hidden="true"><Duck adult={pair}/>{phase==='thanks'&&<span className="journey-thanks">Thank you! ♡</span>}</div>
   {pair&&followers.map((f,i)=><div key={i} className={'journey-duck journey-duckling-follower'+(moving&&phase==='walking'?' duck-walking':'')+(facingLeft?' duck-facing-left':'')} style={{...at(f),'--duckling-canopy':['#77b6ef','#b99aef','#80caa9','#e7b86c'][i%4]}} aria-hidden="true">
