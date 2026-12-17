@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {isDuckCovered,isInUmbrellaShadow,planDuckTrail} from '../src/components/duckTrail.mjs';
+import {isDuckCovered,isInUmbrellaShadow,planDuckTrail,phoneCanopyX,phoneCanopyHeight,phoneCanopyReach,phoneFollowDelta} from '../src/components/duckTrail.mjs';
 test('desktop crosses the gap without crossing the cards',()=>{
  const cards=[{kind:'hero',left:100,right:900,top:30,bottom:510},{kind:'work',left:36,right:475,top:564,bottom:814},{kind:'about',left:525,right:964,top:564,bottom:814},{left:36,right:964,top:868,bottom:1130}];
  const pts=planDuckTrail(1000,cards);
@@ -40,4 +40,23 @@ test('umbrella clips pixels below the canopy but not overhead or beside it',()=>
  assert.equal(isInUmbrellaShadow({x:189,y:80,size:4},umbrella),false);
  assert.equal(isInUmbrellaShadow({x:232,y:300,size:4},umbrella),false);
  assert.equal(isInUmbrellaShadow({x:189,y:300},null),false);
+});
+
+test('phone steering reaches both aisles at common mobile widths',()=>{
+ for(const width of [320,360,390,430,700]){
+  const cards=[{left:36,right:width-36,top:0,bottom:300},{left:36,right:width-36,top:354,bottom:540},{left:36,right:width-36,top:594,bottom:780},{left:36,right:width-36,top:834,bottom:1200}];
+  for(const duck of planDuckTrail(width,cards)){
+   const steer=phoneCanopyX(duck.x,width);
+   assert.ok(Math.abs(duck.x-steer)<phoneCanopyReach);
+   assert.ok(isInUmbrellaShadow(duck,{x:steer,y:duck.y-phoneCanopyHeight}));
+  }
+  assert.equal(phoneCanopyX(-10,width),18);
+  assert.equal(phoneCanopyX(width+10,width),width-18);
+ }
+});
+test('phone camera starts after the duck reaches the lower half and never jumps backward',()=>{
+ assert.equal(phoneFollowDelta(350,720,.016),0);
+ assert.ok(phoneFollowDelta(382,720,.016)<1);
+ assert.ok(phoneFollowDelta(740,720,.016)>4);
+ assert.ok(phoneFollowDelta(740,720,.016)<5);
 });

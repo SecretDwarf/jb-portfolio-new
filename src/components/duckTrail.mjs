@@ -50,3 +50,13 @@ export function isDuckCovered(duck,umbrella,target){
 export function isInUmbrellaShadow(pixel,umbrella){
  return !!umbrella&&Math.abs(pixel.x+((pixel.size||2)/2)-umbrella.x)<34&&pixel.y>=umbrella.y-15;
 }
+
+export const phoneCanopyHeight=34;
+export const phoneCanopyReach=30;
+export function phoneCanopyX(x,width){
+ return Math.max(18,Math.min(Math.max(18,width-18),x));
+}
+export function phoneFollowDelta(duckScreenY,viewHeight,dt){
+ // Scroll only when the duck approaches the lower half, never backwards.
+ return Math.max(0,Math.min(duckScreenY-viewHeight*.53,290*dt));
+}
