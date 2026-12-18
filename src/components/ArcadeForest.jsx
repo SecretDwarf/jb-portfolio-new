@@ -58,7 +58,7 @@ export default function ArcadeForest({celebrate,flight=0,raining=false,dark=fals
  useEffect(()=>{
   setUmbrellaWave(0);
   if(totalWaves<=1||raining)return;
-  const timer=window.setInterval(()=>setUmbrellaWave(w=>w+1),18000);
+  const timer=window.setInterval(()=>setUmbrellaWave(w=>w+1),20000);
   return()=>window.clearInterval(timer);
  },[umbrellaCount,totalWaves,raining]);
  useEffect(()=>{
@@ -116,7 +116,7 @@ export default function ArcadeForest({celebrate,flight=0,raining=false,dark=fals
    <FlyingDuck x={17} y={22} scale={.71}/>
    <FlyingDuck x={0} y={41} scale={1.05}/>
   </svg>
-  {Array.from({length:visibleDucklings},(_,slot)=>{const i=umbrellaCount-1-wave*16-slot;return <svg key={'umbrella-'+i} className="arcade-umbrella-duckling" style={{'--umbrella-formation-x':`${14+(slot%8)*7}vw`,'--umbrella-flight-lane':`${13+Math.floor(slot/8)*8+(slot%8)*.65}vh`,'--umbrella-tint':['#77b6ef','#e9aa68','#bca5ef','#7bd1ac'][i%4]}} viewBox="0 0 36 34" shapeRendering="crispEdges">
+  {Array.from({length:visibleDucklings},(_,slot)=>{const i=umbrellaCount-1-wave*16-slot;return <svg key={'umbrella-'+i} className={"arcade-umbrella-duckling"+(slot===0?" arcade-umbrella-lead":"")} style={{'--umbrella-formation-x':`${slot===0?75:62-((slot-1)%8)*7}vw`,'--umbrella-formation-gap':`${Math.max(0,(slot-1)%8)*7}vw`,'--umbrella-flight-lane':`${slot===0?14:15+Math.floor((slot-1)/8)*8+((slot-1)%8)*.65}vh`,'--umbrella-tint':['#77b6ef','#e9aa68','#bca5ef','#7bd1ac'][i%4]}} viewBox="0 0 36 34" shapeRendering="crispEdges">
    <path d="M2 10h3V7h4V4h5V2h7v2h5v3h5v3h3v3H2z" fill="var(--umbrella-tint)"/>
    <path d="M17 12h2v14h3v-3h2v5h-7z" fill="#537291"/>
    <FlyingDuck x={7} y={18} scale={.9}/>
