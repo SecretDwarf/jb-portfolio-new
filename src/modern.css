@@ -911,3 +911,14 @@
 .modern-shell .duck-reset button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .duck-reset-confirm{display:flex;flex-wrap:wrap;gap:8px;max-width:360px;padding:10px;border:1px solid var(--line);background:var(--bg)}
 .duck-reset-confirm p{flex-basis:100%;margin:0}
+
+/* Keep the identity line in place while secondary labels cycle. */
+.hero-headline{color:var(--fg);font-size:clamp(.9rem,1.8vw,1.2rem);font-weight:650;line-height:1.45;margin:0 0 12px}
+.hero-headline span{display:inline-block;max-width:100%}
+.style-arcade .hero-headline{font:clamp(7px,1.35vw,14px)/1.7 "Press Start 2P",monospace;color:var(--accent);margin-bottom:8px}
+.style-studio .hero-headline{font-family:ui-monospace,monospace;color:var(--editor-ink);margin-bottom:6px}
+.style-arcade .hero-headline span,.style-studio .hero-headline span{animation:studio-code-in 1.25s steps(30,end) both}
+.modern-hero .arcade-type-slot{min-height:2.6em}
+.modern-hero .studio-code-line{margin:0 0 8px;animation-delay:1.55s}
+.studio-breadcrumb .studio-path-keyword{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.style-arcade .hero-headline span,.style-studio .hero-headline span{animation:none}}
