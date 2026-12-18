@@ -824,18 +824,18 @@
 .journey-duck.journey-duckling-follower,.journey-duck.journey-duckling-follower svg{width:21px;height:18px}
 .arcade-forest[data-forest-backdrop="lake"]{--alpine-water:#57a7bd;--alpine-reflection:#daf5ed;--alpine-dock:#9b724a;--forest-ground:#367d66;--mountain-main:#6889aa;--mountain-shadow:#4d6a90}
 .arcade-forest[data-forest-backdrop="lake"][data-forest-scene="night"]{--alpine-water:#365b88;--alpine-reflection:#c2d9fe;--alpine-dock:#847462;--forest-ground:#243f53;--mountain-main:#4b5d86;--mountain-shadow:#394b75}
-.arcade-umbrella-duckling{position:absolute;left:calc(0px - var(--umbrella-formation-gap));top:var(--umbrella-flight-lane);width:clamp(24px,4vw,43px);pointer-events:none;opacity:.9;animation:umbrella-flock-cross 20s linear infinite both}
+.arcade-umbrella-duckling{position:absolute;right:calc(0px - var(--umbrella-formation-gap));top:var(--umbrella-flight-lane);width:clamp(24px,4vw,43px);pointer-events:none;opacity:.9;animation:umbrella-flock-cross 20s linear infinite both}
 .arcade-umbrella-duckling.arcade-umbrella-lead{animation-name:umbrella-lead-cross}
 .arcade-forest-raining .arcade-umbrella-duckling{visibility:hidden;animation-play-state:paused}
 @keyframes umbrella-lead-cross{
- 0%{transform:translate3d(-55px,0,0)}
- 24%,100%{transform:translate3d(104vw,-2vh,0)}
+ 0%{transform:translate3d(55px,0,0) scaleX(-1)}
+ 24%,100%{transform:translate3d(-104vw,-2vh,0) scaleX(-1)}
 }
 @keyframes umbrella-flock-cross{
- 0%,25%{transform:translate3d(-55px,0,0)}
- 79%,100%{transform:translate3d(164vw,-3vh,0)}
+ 0%,25%{transform:translate3d(55px,0,0) scaleX(-1)}
+ 79%,100%{transform:translate3d(-164vw,-3vh,0) scaleX(-1)}
 }
-@media(prefers-reduced-motion:reduce){.arcade-umbrella-duckling,.arcade-umbrella-duckling.arcade-umbrella-lead{left:var(--umbrella-formation-x);animation:none}}
+@media(prefers-reduced-motion:reduce){.arcade-umbrella-duckling,.arcade-umbrella-duckling.arcade-umbrella-lead{right:var(--umbrella-formation-x);transform:scaleX(-1);animation:none}}
 .duck-preview-note{margin:10px 0;font-size:.85rem;color:var(--fg)}
 .duck-preview-note a{color:var(--accent);text-decoration:underline}
 
