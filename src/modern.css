@@ -922,14 +922,14 @@
 .hero-headline-reveal{display:inline-block;max-width:100%}
 .hero-headline strong{font-weight:700}
 .hero-headline-location{font-size:.72em;font-weight:500;white-space:nowrap}
-.style-arcade .hero-headline{font:clamp(.6875rem,.62rem + .24vw,.8125rem)/1.65 "Press Start 2P",monospace;color:var(--accent);margin-bottom:8px}
-.style-arcade .hero-headline-reveal{display:inline-flex;flex-wrap:wrap;align-items:baseline;column-gap:.7em;row-gap:.3em}
+.style-arcade .hero-headline{font:clamp(.9375rem,.68rem + 1.15vw,1.375rem)/1.5 "Press Start 2P",monospace;color:var(--accent);margin-bottom:8px}
+.style-arcade .hero-headline-reveal{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.6em;row-gap:.35em}
 .style-arcade .hero-headline strong{font-weight:400}
-.style-arcade .hero-headline-location{font:600 clamp(.6875rem,.62rem + .20vw,.75rem)/1.45 system-ui,sans-serif;color:var(--quiet)}
+.style-arcade .hero-headline-location{font:600 clamp(.875rem,.78rem + .48vw,1.125rem)/1.4 system-ui,sans-serif;color:var(--quiet)}
 .style-studio .hero-headline{font-family:ui-monospace,monospace;color:var(--editor-ink);margin-bottom:6px}
 .style-arcade .hero-headline-reveal,.style-studio .hero-headline-reveal{animation:studio-code-in 1.25s steps(30,end) both}
 .modern-hero .arcade-type-slot{min-height:2.4em}
-.style-arcade .modern-hero .arcade-type{font-size:clamp(.5625rem,.49rem + .25vw,.6875rem)}
+.style-arcade .modern-hero .arcade-type{font-size:clamp(.6875rem,.58rem + .35vw,.875rem)}
 .modern-hero .studio-code-line{margin:0 0 8px;animation-delay:1.55s}
 .studio-breadcrumb .studio-path-keyword{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.style-arcade .hero-headline-reveal,.style-studio .hero-headline-reveal{animation:none}}
