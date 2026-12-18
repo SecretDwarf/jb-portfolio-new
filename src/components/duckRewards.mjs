@@ -14,3 +14,11 @@ export function selectDuckBackdrop(current,scene){
  return current.wins>=2&&isScene(scene)?{...current,scene}:current;
 }
 export const umbrellaDucklings=wins=>Math.max(0,wins-2);
+
+export const forestUnlockKey='portfolio.arcade.sunny-forest.v1';
+export const duckRewardsKey='portfolio.arcade.duck-rewards.v2';
+export function clearDuckRewards(storage){
+ storage.removeItem(forestUnlockKey);
+ storage.removeItem(duckRewardsKey);
+ return readDuckRewards(null,false);
+}

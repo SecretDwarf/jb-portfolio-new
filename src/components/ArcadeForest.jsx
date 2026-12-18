@@ -55,7 +55,12 @@ export default function ArcadeForest({celebrate,flight=0,raining=false,dark=fals
  const [umbrellaWave,setUmbrellaWave]=useState(0);
  const totalWaves=Math.max(1,Math.ceil(umbrellaCount/16)),wave=umbrellaWave%totalWaves;
  const visibleDucklings=Math.min(16,Math.max(0,umbrellaCount-wave*16));
- useEffect(()=>setUmbrellaWave(0),[umbrellaCount]);
+ useEffect(()=>{
+  setUmbrellaWave(0);
+  if(totalWaves<=1||raining)return;
+  const timer=window.setInterval(()=>setUmbrellaWave(w=>w+1),18000);
+  return()=>window.clearInterval(timer);
+ },[umbrellaCount,totalWaves,raining]);
  useEffect(()=>{
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0;
@@ -111,7 +116,7 @@ export default function ArcadeForest({celebrate,flight=0,raining=false,dark=fals
    <FlyingDuck x={17} y={22} scale={.71}/>
    <FlyingDuck x={0} y={41} scale={1.05}/>
   </svg>
-  {Array.from({length:visibleDucklings},(_,slot)=>{const i=umbrellaCount-1-wave*16-slot;return <svg key={'umbrella-'+i} className="arcade-umbrella-duckling" onAnimationIteration={slot===0&&totalWaves>1?()=>setUmbrellaWave(v=>v+1):undefined} style={{'--umbrella-flight-delay':`${3+slot*2.75}s`,'--umbrella-flight-lane':`${15+(i%4)*4}vh`,'--umbrella-tint':['#77b6ef','#e9aa68','#bca5ef','#7bd1ac'][i%4]}} viewBox="0 0 36 34" shapeRendering="crispEdges">
+  {Array.from({length:visibleDucklings},(_,slot)=>{const i=umbrellaCount-1-wave*16-slot;return <svg key={'umbrella-'+i} className="arcade-umbrella-duckling" style={{'--umbrella-formation-x':`${14+(slot%8)*7}vw`,'--umbrella-flight-lane':`${13+Math.floor(slot/8)*8+(slot%8)*.65}vh`,'--umbrella-tint':['#77b6ef','#e9aa68','#bca5ef','#7bd1ac'][i%4]}} viewBox="0 0 36 34" shapeRendering="crispEdges">
    <path d="M2 10h3V7h4V4h5V2h7v2h5v3h5v3h3v3H2z" fill="var(--umbrella-tint)"/>
    <path d="M17 12h2v14h3v-3h2v5h-7z" fill="#537291"/>
    <FlyingDuck x={7} y={18} scale={.9}/>

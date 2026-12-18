@@ -824,15 +824,13 @@
 .journey-duck.journey-duckling-follower,.journey-duck.journey-duckling-follower svg{width:21px;height:18px}
 .arcade-forest[data-forest-backdrop="lake"]{--alpine-water:#57a7bd;--alpine-reflection:#daf5ed;--alpine-dock:#9b724a;--forest-ground:#367d66;--mountain-main:#6889aa;--mountain-shadow:#4d6a90}
 .arcade-forest[data-forest-backdrop="lake"][data-forest-scene="night"]{--alpine-water:#365b88;--alpine-reflection:#c2d9fe;--alpine-dock:#847462;--forest-ground:#243f53;--mountain-main:#4b5d86;--mountain-shadow:#394b75}
-.arcade-umbrella-duckling{position:absolute;left:0;top:0;width:clamp(24px,4vw,43px);pointer-events:none;opacity:0;animation:umbrella-flock-cross 63s var(--umbrella-flight-delay) linear infinite both}
+.arcade-umbrella-duckling{position:absolute;left:var(--umbrella-formation-x);top:var(--umbrella-flight-lane);width:clamp(24px,4vw,43px);pointer-events:none;opacity:.9;animation:umbrella-flock-drift 9s ease-in-out infinite alternate}
 .arcade-forest-raining .arcade-umbrella-duckling{visibility:hidden;animation-play-state:paused}
-@keyframes umbrella-flock-cross{
- 0%{transform:translate3d(-55px,var(--umbrella-flight-lane),0);opacity:0}
- .8%{opacity:.85}
- 7%{transform:translate3d(58vw,calc(var(--umbrella-flight-lane) - 7vh),0);opacity:.85}
- 12%,100%{transform:translate3d(104vw,calc(var(--umbrella-flight-lane) + 1vh),0);opacity:0}
+@keyframes umbrella-flock-drift{
+ from{transform:translate3d(0,0,0)}
+ to{transform:translate3d(18vw,-3vh,0)}
 }
-@media(prefers-reduced-motion:reduce){.arcade-umbrella-duckling{display:none}}
+@media(prefers-reduced-motion:reduce){.arcade-umbrella-duckling{animation:none}}
 
 /* Replay replaces all sunlight with an actual storm; keep the selected terrain. */
 .arcade-forest.arcade-forest-raining{
@@ -906,3 +904,10 @@
 }
 .alpine-cave-snow{fill:#edf5f7}
 .modern-dark .alpine-cave-snow{fill:#b3c8dc}
+
+.duck-reset{margin-top:4px;color:var(--fg);font-size:.8rem}
+.modern-shell .duck-reset button{min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
+.modern-shell .duck-reset .duck-reset-link{padding-inline:0;border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:.2em}
+.modern-shell .duck-reset button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.duck-reset-confirm{display:flex;flex-wrap:wrap;gap:8px;max-width:360px;padding:10px;border:1px solid var(--line);background:var(--bg)}
+.duck-reset-confirm p{flex-basis:100%;margin:0}
